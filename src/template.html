@@ -19,6 +19,7 @@
   --stretch: #b57b1d;
   --stretch-soft: #f8eedc;
   --c0: #b8c0cf; --c1: #23407a; --c2: #3f6fb5; --c3: #5f9bd1; --c4: #7bb8b0; --c5: #a6cf8e;
+  --red: #c8372d; --red-soft: #fbe6e3;
   --f-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -27,10 +28,12 @@
     --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
     --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
     --c0: #4a5364; --c1: #9db6e6; --c2: #6f93cf; --c3: #4f7fb8; --c4: #5aa79d; --c5: #86b96e;
+    --red: #f07b70; --red-soft: #3a1c1a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
+  --red: #f07b70; --red-soft: #3a1c1a;
   --c0: #4a5364; --c1: #9db6e6; --c2: #6f93cf; --c3: #4f7fb8; --c4: #5aa79d; --c5: #86b96e;
   --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
   --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
@@ -161,6 +164,29 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .lvl.first { background: var(--first-soft); color: var(--first); }
 .lvl.below { background: var(--accent-soft); color: var(--accent); }
 
+/* decision timeline */
+.next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 24px; padding: 18px 20px; border-radius: 12px; background: var(--red-soft); }
+.next .who { font-weight: 600; font-size: 1.05rem; }
+.next .when { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.cd { display: flex; gap: 10px; }
+.cd div { text-align: center; min-width: 52px; }
+.cd b { display: block; font-family: var(--f-mono); font-size: 1.7rem; font-weight: 600; color: var(--red); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cd small { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.tl { overflow-x: auto; margin: 18px 0 6px; }
+.tl svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.tl text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+.tile { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.tile.is-next { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
+.tile.past { opacity: .5; }
+.cal { width: 48px; flex: none; border-radius: 8px; overflow: hidden; text-align: center; border: 1px solid var(--line); background: var(--card); }
+.cal .m { background: var(--red); color: #fff; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 0; }
+.cal .d { font-family: var(--f-mono); font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
+.tile .info { min-width: 0; flex: 1; }
+.tile .u { font-weight: 600; font-size: 0.88rem; }
+.tile .pg { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .left { font-family: var(--f-mono); font-size: 0.74rem; color: var(--red); font-weight: 600; margin-top: 2px; }
+
 /* year 2 bars */
 .y2 { display: grid; gap: 10px; }
 .y2row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 0.85rem; }
@@ -268,6 +294,13 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   </div>
 
   <div class="card">
+    <div class="sec"><h2 id="t-tl"></h2><span class="note" id="t-tlNote"></span></div>
+    <div class="next" id="next"></div>
+    <div class="tl"><svg id="tl" viewBox="0 0 720 120" role="img"></svg></div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <div class="card">
     <div class="sec"><h2 id="t-y2title"></h2><span class="note" id="t-y2note"></span></div>
     <div class="y2" id="y2"></div>
   </div>
@@ -289,6 +322,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       chart: "How exam marks move your degree", chartNote: "Same mark in every unconfirmed exam", xlab: "Exam mark (%)", you: "You",
       lgFirst: "First (70%)", lgStretch: "Stretch target", exam: "exam", degree: "degree",
       build: "Where your degree average comes from", buildNote: "Points each part adds", y2short: "Year 2 (40%)", lvlStretch: "Stretch level", lvlFirst: "First level", lvlBelow: "Below First pace",
+      tl: "Decision timeline", tlNote: "Best-guess dates to hear back", nextLbl: "Next result", days: "days", hrs: "hrs", min: "min", sec: "sec", inDays: n => n === 0 ? "Today" : n > 0 ? `in ${n} days` : `${-n} days ago`, allHeard: "All result dates have passed", today: "Today",
       y2title: "Year 2 record", y2note: "40% of final degree", avg: "Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "Stretch",
       method: "Credit-weighted module marks; Year 2 and Year 3 combined 40:60 with no intermediate rounding. Coursework is 20% of the module mark for ENGI3391 and ENGI3451. Durham classification boundaries and rounding rules are not applied. Entries are saved in this browser only."
@@ -305,6 +339,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       chart: "考试分数对学位均分的影响", chartNote: "所有未确认考试取相同分数", xlab: "考试分数 Exam mark (%)", you: "当前",
       lgFirst: "First (70%)", lgStretch: "进阶目标 Stretch", exam: "考试", degree: "学位",
       build: "学位均分构成", buildNote: "各部分贡献的分数", y2short: "Year 2 (40%)", lvlStretch: "进阶水平", lvlFirst: "First 水平", lvlBelow: "低于 First 节奏",
+      tl: "录取结果时间线", tlNote: "预计收到结果的日期", nextLbl: "下一个结果", days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`, allHeard: "所有预计日期都已过", today: "今天",
       y2title: "大二成绩 Year 2", y2note: "占最终学位 40%", avg: "均分 Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "进阶",
       method: "模块分按学分加权，Year 2 与 Year 3 按 40:60 合并，中间不四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。未应用 Durham 官方分级边界与 rounding 规则。输入内容仅保存在当前浏览器。"
@@ -361,7 +396,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   const txt = { "t-title": "title", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
     "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-target1": "target", "t-target2": "target", "t-exams": "exams",
     "t-apply": "apply", "t-applyMin": "applyMin", "t-applyStretch": "applyStretch", "proj-meta": "projMeta", "t-projMark": "projMark",
-    "t-chart": "chart", "t-build": "build", "t-buildNote": "buildNote", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
+    "t-chart": "chart", "t-tl": "tl", "t-tlNote": "tlNote", "t-build": "build", "t-buildNote": "buildNote", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
   Object.keys(txt).forEach(id => set(id, T[txt[id]]));
   $("chart").setAttribute("aria-label", T.chart);
 
@@ -551,5 +586,83 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   }
 
   update();
+
+  // ---------- decision timeline ----------
+  const APPS = [
+    ["2027-02-03", "Oxford", "DPhil Engineering Science"],
+    ["2027-02-15", "Harvard", "MS Computational Science & Engineering"],
+    ["2027-02-15", "Cambridge", "PhD Engineering"],
+    ["2027-02-19", "Cambridge", "MPhil Electrical & Electronic Engineering"],
+    ["2027-02-26", "Stanford", "MS Electrical Engineering"],
+    ["2027-02-28", "Cornell", "PhD Robotics"],
+    ["2027-03-01", "UC Berkeley", "PhD EECS"],
+    ["2027-03-01", "Johns Hopkins", "Robotics MSE"],
+    ["2027-03-02", "Cambridge", "MPhil Machine Learning & Machine Intelligence"],
+    ["2027-03-05", "MIT", "PhD Brain & Cognitive Sciences"],
+    ["2027-03-08", "MIT", "PhD EECS"],
+    ["2027-03-15", "Rice", "PhD Computer Science"],
+    ["2027-03-15", "Georgia Tech / Emory", "PhD Biomedical Engineering"],
+    ["2027-03-22", "Rice", "PhD Mechanical Engineering"],
+    ["2027-03-31", "Oxford", "AIMS EPSRC CDT"],
+    ["2027-04-15", "Dartmouth", "PhD Engineering / Robotics"]
+  ].map(([d, u, pg]) => { const [y, m, dd] = d.split("-").map(Number); return { date: new Date(y, m - 1, dd), u, pg }; });
+  const MON = LANG === "zh" ? ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"] : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DAY = 864e5;
+  const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const daysTo = d => Math.round((d - midnight(new Date())) / DAY);
+  const fmtDate = d => LANG === "zh" ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+
+  function renderTimeline() {
+    const now = new Date();
+    const next = APPS.find(a => daysTo(a.date) >= 0);
+    const nextDate = next ? next.date : null;
+    const same = next ? APPS.filter(a => +a.date === +nextDate) : [];
+
+    // tiles
+    $("tiles").innerHTML = APPS.map(a => {
+      const n = daysTo(a.date);
+      const cls = n < 0 ? "past" : (nextDate && +a.date === +nextDate ? "is-next" : "");
+      return `<div class="tile ${cls}"><div class="cal"><div class="m">${MON[a.date.getMonth()]}</div><div class="d">${a.date.getDate()}</div></div>
+        <div class="info"><div class="u">${a.u}</div><div class="pg" title="${a.pg}">${a.pg}</div><div class="left">${T.inDays(n)}</div></div></div>`;
+    }).join("");
+
+    // axis
+    const W = 720, H = 120, L = 20, R = 20, Y = 70;
+    const t0 = new Date(2027, 0, 25), t1 = new Date(2027, 3, 22);
+    const sx = d => L + (d - t0) / (t1 - t0) * (W - L - R);
+    let s = `<line x1="${L}" x2="${W - R}" y1="${Y}" y2="${Y}" stroke="var(--line)" stroke-width="2"/>`;
+    for (let m = 1; m <= 3; m++) { const d = new Date(2027, m, 1); s += `<line x1="${sx(d)}" x2="${sx(d)}" y1="${Y - 6}" y2="${Y + 6}" stroke="var(--faint)"/><text x="${sx(d)}" y="${Y + 26}" text-anchor="middle">${MON[m]}</text>`; }
+    const today = midnight(now);
+    if (today >= t0 && today <= t1) s += `<line x1="${sx(today)}" x2="${sx(today)}" y1="${Y - 40}" y2="${Y + 10}" stroke="var(--accent)" stroke-width="2"/><text x="${sx(today)}" y="${Y - 46}" text-anchor="middle" style="fill:var(--accent)">${T.today}</text>`;
+    else if (today < t0) s += `<text x="${L}" y="14" style="fill:var(--accent)">← ${T.today} · ${T.inDays(daysTo(APPS[0].date))}</text>`;
+    const byDate = {};
+    APPS.forEach(a => { (byDate[+a.date] = byDate[+a.date] || []).push(a); });
+    Object.keys(byDate).forEach(k => {
+      const list = byDate[k], d = new Date(+k), x = sx(d), past = daysTo(d) < 0, isNext = nextDate && +d === +nextDate;
+      list.forEach((a, j) => {
+        s += `<circle cx="${x}" cy="${Y - j * 16}" r="${isNext ? 7 : 6}" fill="${past ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="2"><title>${fmtDate(d)} · ${a.u} ${a.pg}</title></circle>`;
+      });
+    });
+    $("tl").innerHTML = s;
+    $("tl").setAttribute("aria-label", T.tl);
+
+    // next + countdown
+    if (!next) { $("next").innerHTML = `<div class="who">${T.allHeard}</div>`; return; }
+    const ms = Math.max(0, nextDate - now);
+    const dd = Math.floor(ms / DAY), hh = Math.floor(ms % DAY / 36e5), mm = Math.floor(ms % 36e5 / 6e4), ss = Math.floor(ms % 6e4 / 1e3);
+    const pad = n => String(n).padStart(2, "0");
+    $("next").innerHTML = `<div><div class="label">${T.nextLbl}</div><div class="who">${same.map(a => a.u + " · " + a.pg).join("<br>")}</div><div class="when">${fmtDate(nextDate)}</div></div>
+      <div class="cd"><div><b>${dd}</b><small>${T.days}</small></div><div><b>${pad(hh)}</b><small>${T.hrs}</small></div><div><b>${pad(mm)}</b><small>${T.min}</small></div><div><b>${pad(ss)}</b><small>${T.sec}</small></div></div>`;
+  }
+  renderTimeline();
+  setInterval(() => {
+    const n = APPS.find(a => daysTo(a.date) >= 0);
+    if (!n) return;
+    const ms = Math.max(0, n.date - new Date());
+    const b = document.querySelectorAll("#next .cd b");
+    if (b.length !== 4 || ms === 0) { renderTimeline(); return; }
+    const pad = x => String(x).padStart(2, "0");
+    b[0].textContent = Math.floor(ms / DAY); b[1].textContent = pad(Math.floor(ms % DAY / 36e5)); b[2].textContent = pad(Math.floor(ms % 36e5 / 6e4)); b[3].textContent = pad(Math.floor(ms % 6e4 / 1e3));
+  }, 1000);
 })();
 </script>
