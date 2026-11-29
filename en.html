@@ -281,7 +281,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     if (m.exam === null) {
       ctl = `<label class="field" for="cw-${i}">Project mark <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label>`;
     } else {
-      ctl = `<div class="slide"><input id="r-${i}" type="range" min="40" max="100" step="1" value="${m.exam}" aria-label="${m.name} exam mark">
+      ctl = `<div class="slide"><input id="r-${i}" type="range" min="60" max="100" step="1" value="${m.exam}" aria-label="${m.name} exam mark">
                <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} exam mark exact"></div>`;
       if (m.cwW) ctl += `<label class="field" for="cw-${i}">Coursework <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label>`;
       ctl += `<label class="toggle" for="d-${i}"><input id="d-${i}" type="checkbox" ${m.done ? "checked" : ""}> Real result</label>`;
@@ -380,7 +380,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     });
 
     // scenarios
-    const marks = [50, 55, 60, 63, 65, 70, 75, 80, 85, 90, 95, 100];
+    const marks = [...new Set([Math.ceil(nF), 65, 70, 75, 80, 85, 88, 90, 92, 95, 100])].filter(x => x >= 0 && x <= 100 && degree(y3(x)) >= floor - 1e-9).sort((a, b) => a - b);
     document.getElementById("scen").innerHTML = remaining === 0
       ? `<tr><td colspan="4">All exams confirmed. Final degree average ${fmt(deg)}.</td></tr>`
       : marks.map(x => { const a = y3(x), g = degree(a), [cls, pill] = result(g);
@@ -394,9 +394,9 @@ button:hover { border-color: var(--accent); color: var(--accent); }
   function drawChart(deg, nF, nR, coef, fixed, remaining) {
     const svg = document.getElementById("chart");
     const W = 720, H = 300, L = 52, R = 20, T = 16, B = 40;
-    const x0 = 50, x1 = 100;
+    const x0 = isFinite(nF) && nF > 0 && nF < 100 ? Math.floor(nF) : 50, x1 = 100;
     const degAt = x => degree((fixed + coef * x) / Y3CR);
-    let yMin = Math.floor(Math.min(degAt(x0), floor, deg) / 2) * 2 - 2;
+    let yMin = Math.floor(floor) - 1;
     let yMax = Math.ceil(Math.max(degAt(x1), reach, deg) / 2) * 2 + 2;
     if (yMax - yMin < 8) yMax = yMin + 8;
     const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R);
@@ -412,7 +412,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       s += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)" stroke-width="1"/>`;
       s += `<text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
     }
-    for (let x = x0; x <= x1; x += 10) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
+    for (let x = Math.ceil(x0 / 5) * 5; x <= x1; x += 5) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
     s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Exam mark in each unconfirmed exam (%)</text>`;
     // goal lines
     [[floor, "var(--good)", "Bare minimum"], [reach, "var(--warn)", "Reach"]].forEach(([g, c, n]) => {
