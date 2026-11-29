@@ -186,6 +186,22 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .tile .u { font-weight: 600; font-size: 0.88rem; }
 .tile .pg { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .left { font-family: var(--f-mono); font-size: 0.74rem; color: var(--red); font-weight: 600; margin-top: 2px; }
+.tile { flex-wrap: wrap; }
+.tile.offer { border-color: var(--first); background: var(--first-soft); }
+.tile.waitlist { border-color: var(--stretch); background: var(--stretch-soft); }
+.tile.rejected { opacity: .55; }
+.tile.rejected .u { text-decoration: line-through; }
+.tile .left.offer { color: var(--first); } .tile .left.waitlist { color: var(--stretch); } .tile .left.rejected { color: var(--muted); }
+.acts { flex-basis: 100%; display: flex; gap: 6px; }
+.acts button { flex: 1; font-family: var(--f-sans); font-size: 0.72rem; font-weight: 600; padding: 4px 0; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+.acts button:hover { border-color: var(--accent); color: var(--ink); }
+.acts button.on.offer { background: var(--first); border-color: var(--first); color: #fff; }
+.acts button.on.waitlist { background: var(--stretch); border-color: var(--stretch); color: #fff; }
+.acts button.on.rejected { background: var(--muted); border-color: var(--muted); color: var(--card); }
+.tally { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; font-size: 0.8rem; color: var(--muted); }
+.tally b { font-family: var(--f-mono); color: var(--ink); margin-left: 4px; }
+.tbar { flex-basis: 100%; display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--track); }
+.tbar i { height: 100%; transition: width .25s ease; }
 
 /* year 2 bars */
 .y2 { display: grid; gap: 10px; }
@@ -297,6 +313,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="sec"><h2 id="t-tl"></h2><span class="note" id="t-tlNote"></span></div>
     <div class="next" id="next"></div>
     <div class="tl"><svg id="tl" viewBox="0 0 720 120" role="img"></svg></div>
+    <div class="tally" id="tally"></div>
     <div class="tiles" id="tiles"></div>
   </div>
 
@@ -322,7 +339,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       chart: "How exam marks move your degree", chartNote: "Same mark in every unconfirmed exam", xlab: "Exam mark (%)", you: "You",
       lgFirst: "First (70%)", lgStretch: "Stretch target", exam: "exam", degree: "degree",
       build: "Where your degree average comes from", buildNote: "Points each part adds", y2short: "Year 2 (40%)", lvlStretch: "Stretch level", lvlFirst: "First level", lvlBelow: "Below First pace",
-      tl: "Decision timeline", tlNote: "Best-guess dates to hear back", nextLbl: "Next result", days: "days", hrs: "hrs", min: "min", sec: "sec", inDays: n => n === 0 ? "Today" : n > 0 ? `in ${n} days` : `${-n} days ago`, allHeard: "All result dates have passed", today: "Today",
+      tl: "Decision timeline", tlNote: "Best-guess dates to hear back", nextLbl: "Next result", days: "days", hrs: "hrs", min: "min", sec: "sec", inDays: n => n === 0 ? "Today" : n > 0 ? `in ${n} days` : `${-n} days ago`, allHeard: "No results still pending", today: "Today", st: { offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
       y2title: "Year 2 record", y2note: "40% of final degree", avg: "Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "Stretch",
       method: "Credit-weighted module marks; Year 2 and Year 3 combined 40:60 with no intermediate rounding. Coursework is 20% of the module mark for ENGI3391 and ENGI3451. Durham classification boundaries and rounding rules are not applied. Entries are saved in this browser only."
@@ -339,7 +356,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       chart: "考试分数对学位均分的影响", chartNote: "所有未确认考试取相同分数", xlab: "考试分数 Exam mark (%)", you: "当前",
       lgFirst: "First (70%)", lgStretch: "进阶目标 Stretch", exam: "考试", degree: "学位",
       build: "学位均分构成", buildNote: "各部分贡献的分数", y2short: "Year 2 (40%)", lvlStretch: "进阶水平", lvlFirst: "First 水平", lvlBelow: "低于 First 节奏",
-      tl: "录取结果时间线", tlNote: "预计收到结果的日期", nextLbl: "下一个结果", days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`, allHeard: "所有预计日期都已过", today: "今天",
+      tl: "录取结果时间线", tlNote: "预计收到结果的日期", nextLbl: "下一个结果", days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`, allHeard: "没有待出的结果", today: "今天", st: { offer: "录取 Offer", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
       y2title: "大二成绩 Year 2", y2note: "占最终学位 40%", avg: "均分 Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "进阶",
       method: "模块分按学分加权，Year 2 与 Year 3 按 40:60 合并，中间不四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。未应用 Durham 官方分级边界与 rounding 规则。输入内容仅保存在当前浏览器。"
@@ -601,11 +618,24 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
     ["2027-03-05", "MIT", "PhD Brain & Cognitive Sciences"],
     ["2027-03-08", "MIT", "PhD EECS"],
     ["2027-03-15", "Rice", "PhD Computer Science"],
+    ["2027-03-15", "Dartmouth", "PhD Engineering / Robotics"],
     ["2027-03-15", "Georgia Tech / Emory", "PhD Biomedical Engineering"],
     ["2027-03-22", "Rice", "PhD Mechanical Engineering"],
-    ["2027-03-31", "Oxford", "AIMS EPSRC CDT"],
-    ["2027-04-15", "Dartmouth", "PhD Engineering / Robotics"]
+    ["2027-03-31", "Oxford", "AIMS EPSRC CDT"]
   ].map(([d, u, pg]) => { const [y, m, dd] = d.split("-").map(Number); return { date: new Date(y, m - 1, dd), u, pg }; });
+  const SKEY = "beng-decisions-v1";
+  let status = {};
+  try { status = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) {}
+  const keyOf = a => a.u + "|" + a.pg;
+  const stOf = a => status[keyOf(a)] || "";
+  const STC = { offer: "var(--first)", waitlist: "var(--stretch)", rejected: "var(--faint)" };
+  $("tiles").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    const a = APPS[+b.dataset.i], k = keyOf(a);
+    if (status[k] === b.dataset.s) delete status[k]; else status[k] = b.dataset.s;
+    try { localStorage.setItem(SKEY, JSON.stringify(status)); } catch (e) {}
+    renderTimeline();
+  });
   const MON = LANG === "zh" ? ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"] : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const DAY = 864e5;
   const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -614,21 +644,28 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 
   function renderTimeline() {
     const now = new Date();
-    const next = APPS.find(a => daysTo(a.date) >= 0);
+    const next = APPS.find(a => daysTo(a.date) >= 0 && !stOf(a));
     const nextDate = next ? next.date : null;
-    const same = next ? APPS.filter(a => +a.date === +nextDate) : [];
+    const same = next ? APPS.filter(a => +a.date === +nextDate && !stOf(a)) : [];
 
     // tiles
-    $("tiles").innerHTML = APPS.map(a => {
-      const n = daysTo(a.date);
-      const cls = n < 0 ? "past" : (nextDate && +a.date === +nextDate ? "is-next" : "");
+    $("tiles").innerHTML = APPS.map((a, i) => {
+      const n = daysTo(a.date), st = stOf(a);
+      const cls = st || (n < 0 ? "past" : (nextDate && +a.date === +nextDate && !st ? "is-next" : ""));
+      const btn = k => `<button type="button" data-i="${i}" data-s="${k}" class="${k}${st === k ? " on" : ""}" aria-pressed="${st === k}">${T.st[k]}</button>`;
       return `<div class="tile ${cls}"><div class="cal"><div class="m">${MON[a.date.getMonth()]}</div><div class="d">${a.date.getDate()}</div></div>
-        <div class="info"><div class="u">${a.u}</div><div class="pg" title="${a.pg}">${a.pg}</div><div class="left">${T.inDays(n)}</div></div></div>`;
+        <div class="info"><div class="u">${a.u}</div><div class="pg" title="${a.pg}">${a.pg}</div><div class="left ${st}">${st ? T.st[st] : T.inDays(n)}</div></div>
+        <div class="acts">${btn("offer")}${btn("waitlist")}${btn("rejected")}</div></div>`;
     }).join("");
+    const cnt = { offer: 0, waitlist: 0, rejected: 0, pending: 0 };
+    APPS.forEach(a => cnt[stOf(a) || "pending"]++);
+    const pct = k => cnt[k] / APPS.length * 100;
+    $("tally").innerHTML = `<div class="tbar"><i style="width:${pct("offer")}%;background:var(--first)"></i><i style="width:${pct("waitlist")}%;background:var(--stretch)"></i><i style="width:${pct("rejected")}%;background:var(--faint)"></i></div>`
+      + ["offer", "waitlist", "rejected", "pending"].map(k => `<span><span class="dot" style="background:${k === "pending" ? "var(--red)" : STC[k]}"></span> ${T.st[k]}<b>${cnt[k]}</b></span>`).join("");
 
     // axis
     const W = 720, H = 120, L = 20, R = 20, Y = 70;
-    const t0 = new Date(2027, 0, 25), t1 = new Date(2027, 3, 22);
+    const t0 = new Date(2027, 0, 25), t1 = new Date(2027, 3, 8);
     const sx = d => L + (d - t0) / (t1 - t0) * (W - L - R);
     let s = `<line x1="${L}" x2="${W - R}" y1="${Y}" y2="${Y}" stroke="var(--line)" stroke-width="2"/>`;
     for (let m = 1; m <= 3; m++) { const d = new Date(2027, m, 1); s += `<line x1="${sx(d)}" x2="${sx(d)}" y1="${Y - 6}" y2="${Y + 6}" stroke="var(--faint)"/><text x="${sx(d)}" y="${Y + 26}" text-anchor="middle">${MON[m]}</text>`; }
@@ -640,7 +677,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
     Object.keys(byDate).forEach(k => {
       const list = byDate[k], d = new Date(+k), x = sx(d), past = daysTo(d) < 0, isNext = nextDate && +d === +nextDate;
       list.forEach((a, j) => {
-        s += `<circle cx="${x}" cy="${Y - j * 16}" r="${isNext ? 7 : 6}" fill="${past ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="2"><title>${fmtDate(d)} · ${a.u} ${a.pg}</title></circle>`;
+        s += `<circle cx="${x}" cy="${Y - j * 16}" r="${isNext ? 7 : 6}" fill="${stOf(a) ? STC[stOf(a)] : past ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="2"><title>${fmtDate(d)} · ${a.u} ${a.pg}</title></circle>`;
       });
     });
     $("tl").innerHTML = s;
@@ -656,7 +693,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   }
   renderTimeline();
   setInterval(() => {
-    const n = APPS.find(a => daysTo(a.date) >= 0);
+    const n = APPS.find(a => daysTo(a.date) >= 0 && !stOf(a));
     if (!n) return;
     const ms = Math.max(0, n.date - new Date());
     const b = document.querySelectorAll("#next .cd b");
