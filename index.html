@@ -4,138 +4,156 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>BEng Degree Tracker</title>
+<title>Degree Classification Forecast</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap">
 <style>
-/* Layout: one column lab-notebook ledger; verdict up top, live exam controls, then the curve and the Year 2 record. */
+/* Layout: formal forecast report. Masthead with targets, summary strip, module ledger, sensitivity chart, scenario and record tables. */
 :root {
-  --bg: #f3f5f8;
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --ink: #141b2b;
-  --muted: #5b6579;
-  --line: #d9dee8;
-  --accent: #2346c9;
-  --accent-soft: #e3e9fb;
-  --good: #137a4b;
-  --good-soft: #dcf2e6;
-  --warn: #a6460c;
-  --warn-soft: #fbe7d8;
-  --band: #eaf0e6;
-  --f-display: "Instrument Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-body: "Instrument Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ink: #16202e;
+  --muted: #5a6474;
+  --line: #dde1e7;
+  --rule: #16202e;
+  --accent: #1c3d6e;
+  --accent-soft: #e8edf5;
+  --good: #2c6b4a;
+  --good-soft: #e5f0ea;
+  --warn: #8a5a12;
+  --warn-soft: #f5ecdc;
+  --band: #eef3ef;
+  --f-display: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e121b; --surface: #161c29; --ink: #e7ebf3; --muted: #95a0b5; --line: #2a3346;
-    --accent: #8ea6ff; --accent-soft: #1f2a4d; --good: #5fd39a; --good-soft: #143326;
-    --warn: #f3a46b; --warn-soft: #3a2415; --band: #18251c; color-scheme: dark;
+    --bg: #0f141c; --surface: #161d28; --ink: #e4e8ee; --muted: #98a2b2; --line: #29323f; --rule: #c9d1dc;
+    --accent: #9bb5e0; --accent-soft: #1e2a3d; --good: #7fc6a0; --good-soft: #17281f;
+    --warn: #e0b46a; --warn-soft: #2d2416; --band: #152119; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e121b; --surface: #161c29; --ink: #e7ebf3; --muted: #95a0b5; --line: #2a3346;
-  --accent: #8ea6ff; --accent-soft: #1f2a4d; --good: #5fd39a; --good-soft: #143326;
-  --warn: #f3a46b; --warn-soft: #3a2415; --band: #18251c; color-scheme: dark;
+  --bg: #0f141c; --surface: #161d28; --ink: #e4e8ee; --muted: #98a2b2; --line: #29323f; --rule: #c9d1dc;
+  --accent: #9bb5e0; --accent-soft: #1e2a3d; --good: #7fc6a0; --good-soft: #17281f;
+  --warn: #e0b46a; --warn-soft: #2d2416; --band: #152119; color-scheme: dark;
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 880px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
-h1 { font-family: var(--f-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-h2 { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; margin: 0; }
-.eyebrow { font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+.masthead-in, .wrap { max-width: 960px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.masthead-in { padding-block: 28px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.wrap { padding-block: 28px 56px; display: grid; gap: 32px; }
+h1 { font-family: var(--f-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.005em; margin: 6px 0 0; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin: 0; }
+.eyebrow { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .mono, td.num, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
-header p { margin: 4px 0 0; color: var(--muted); }
-.target { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
-.target input { width: 72px; }
-.lang { font-size: 0.85rem; color: var(--accent); text-decoration: none; font-weight: 600; }
-.lang:hover { text-decoration: underline; }
-.targets { display: grid; gap: 6px; justify-items: end; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.dot.floor { background: var(--good); } .dot.reach { background: var(--warn); }
-.need.floor { color: var(--good); background: var(--good-soft); }
-.need.reach { color: var(--warn); background: var(--warn-soft); }
-.pill.mid { background: var(--accent-soft); color: var(--accent); }
+.sub { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.metaline { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+.metaline b { color: var(--ink); font-weight: 600; font-family: var(--f-mono); }
+.lang { color: var(--accent); text-decoration: none; font-weight: 600; border-bottom: 1px solid currentColor; }
+.lang:hover { opacity: 0.8; }
 
-input[type=number] { font-family: var(--f-mono); font-size: 0.95rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); width: 76px; text-align: right; }
-input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.targets { border: 1px solid var(--line); border-radius: 4px; display: grid; min-width: 0; }
+.target { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 12px; font-size: 0.82rem; color: var(--muted); }
+.target + .target { border-top: 1px solid var(--line); }
+.target span.t { display: inline-flex; align-items: center; gap: 8px; }
+.target input { width: 64px; }
+.dot { width: 8px; height: 8px; border-radius: 1px; display: inline-block; flex: none; }
+.dot.floor { background: var(--good); } .dot.reach { background: var(--warn); }
+
+input[type=number] { font-family: var(--f-mono); font-size: 0.88rem; padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--ink); width: 72px; text-align: right; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 
-/* verdict */
-.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.stat .v { font-family: var(--f-mono); font-size: 2.1rem; font-weight: 700; line-height: 1.1; margin-top: 4px; }
-.stat .s { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+/* summary strip */
+.verdict { background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--rule); border-radius: 2px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat { padding: 18px 20px; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat .eyebrow { display: flex; align-items: center; gap: 8px; }
+.stat .v { font-family: var(--f-mono); font-size: 1.95rem; font-weight: 600; line-height: 1.15; margin-top: 8px; letter-spacing: -0.02em; }
+.stat .s { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+.verdict .full { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 6px 24px; color: var(--muted); font-size: 0.8rem; background: var(--bg); }
+.verdict .full b { color: var(--ink); font-family: var(--f-mono); font-weight: 600; margin-left: 4px; }
+.pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 2px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .pill.ok { background: var(--good-soft); color: var(--good); }
 .pill.no { background: var(--warn-soft); color: var(--warn); }
-.verdict .full { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 0.9rem; }
-.verdict .full b { color: var(--ink); font-family: var(--f-mono); }
+.pill.mid { background: var(--accent-soft); color: var(--accent); }
 
 section { display: grid; gap: 12px; }
-.sec-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.sec-head .note { color: var(--muted); font-size: 0.85rem; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.sec-head .note { color: var(--muted); font-size: 0.8rem; }
 
-/* modules */
-.mods { display: grid; gap: 10px; }
-.mod { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
-.mod.done { border-left: 4px solid var(--good); }
+/* module ledger */
+.mods { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; display: grid; }
+.mod { padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; box-shadow: inset 3px 0 0 transparent; }
+.mod + .mod { border-top: 1px solid var(--line); }
+.mod.done { box-shadow: inset 3px 0 0 var(--good); }
 .mod .name { font-weight: 600; }
-.mod .meta { color: var(--muted); font-size: 0.82rem; }
+.mod .meta { color: var(--muted); font-size: 0.78rem; font-family: var(--f-mono); }
 .mod .mark { text-align: right; }
-.mod .mark .big { font-family: var(--f-mono); font-size: 1.3rem; font-weight: 700; }
-.mod .mark .lbl { font-size: 0.75rem; color: var(--muted); }
-.mod .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-.mod .ctl .slide { flex: 1 1 220px; min-width: 0; display: flex; gap: 10px; align-items: center; }
-.field { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
-.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; user-select: none; }
-.toggle input { accent-color: var(--good); width: 16px; height: 16px; }
-.need { font-size: 0.8rem; font-family: var(--f-mono); color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
+.mod .mark .big { font-family: var(--f-mono); font-size: 1.2rem; font-weight: 600; }
+.mod .mark .lbl { font-size: 0.72rem; color: var(--muted); display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.mod .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.mod .ctl .slide { flex: 1 1 220px; min-width: 0; display: flex; gap: 12px; align-items: center; }
+.field { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--good); width: 15px; height: 15px; }
+.need { font-size: 0.72rem; font-family: var(--f-mono); padding: 1px 6px; border-radius: 2px; }
+.need.floor { color: var(--good); background: var(--good-soft); }
+.need.reach { color: var(--warn); background: var(--warn-soft); }
 
 /* chart */
-.chart-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px 6px; overflow-x: auto; }
+.chart-box { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 14px 10px 6px; overflow-x: auto; }
 .chart-box svg { display: block; width: 100%; min-width: 360px; height: auto; }
 .chart-box text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
 
 /* tables */
-.tbl { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--line); }
-th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.tbl { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { padding: 9px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--bg); }
 td.num, th.num { text-align: right; }
-tr:last-child td { border-bottom: 0; }
-tfoot td { font-weight: 700; background: var(--accent-soft); }
-tr.hit td { background: var(--good-soft); }
-tr.top td { background: var(--warn-soft); }
+tbody tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 600; border-top: 1px solid var(--rule); border-bottom: 0; }
+tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--good); }
+tr.top td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 
-.actions { display: flex; gap: 10px; flex-wrap: wrap; }
-button { font-family: var(--f-body); font-size: 0.85rem; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font-family: var(--f-body); font-size: 0.8rem; font-weight: 600; padding: 7px 14px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 button:hover { border-color: var(--accent); color: var(--accent); }
-.foot { color: var(--muted); font-size: 0.8rem; max-width: 70ch; }
+.foot { color: var(--muted); font-size: 0.76rem; max-width: 80ch; border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
+.foot b { color: var(--ink); font-weight: 600; }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .verdict { grid-template-columns: 1fr 1fr; }
-  .verdict .stat:first-child { grid-column: 1 / -1; }
-  .stat .v { font-size: 1.7rem; }
+  .verdict .stat:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+  .verdict .stat:nth-child(2) { border-left: 0; }
+  .stat .v { font-size: 1.6rem; }
+  .targets { width: 100%; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
-<div class="wrap">
-  <header>
+<header class="masthead"><div class="masthead-in">
     <div>
-      <div class="eyebrow">BEng Electronic Engineering · Year 3, 2026–27 · <a class="lang" href="en.html">English</a></div>
-      <h1>Degree average tracker 学位均分追踪</h1>
-      <p>Year 2 占 40%，Year 3 占 60%。保底目标是 First（70%），冲刺目标是 80%。出成绩后勾选 “Real result”。</p>
+      <div class="eyebrow">Academic record · BEng Electronic Engineering · 2026–27</div>
+      <h1>Degree Classification Forecast 学位成绩预测</h1>
+      <p class="sub">根据已确认成绩和预测成绩推算最终学位均分。官方成绩公布后，请将对应考试标记为 Confirmed。</p>
+      <div class="metaline"><span>Year 2 权重 <b>40%</b></span><span>Year 3 权重 <b>60%</b></span><span>Year 3 学分 <b>120</b></span><a class="lang" href="en.html">English version</a></div>
     </div>
     <div class="targets">
-      <label class="target" for="floor"><span class="dot floor"></span>保底 Bare minimum
-        <input id="floor" type="number" min="40" max="100" step="0.5" value="70">%
+      <label class="target" for="floor"><span class="t"><span class="dot floor"></span>最低目标 Minimum (First)</span>
+        <span><input id="floor" type="number" min="40" max="100" step="0.5" value="70"> %</span>
       </label>
-      <label class="target" for="reach"><span class="dot reach"></span>冲刺 Reach
-        <input id="reach" type="number" min="40" max="100" step="0.5" value="80">%
+      <label class="target" for="reach"><span class="t"><span class="dot reach"></span>进阶目标 Stretch</span>
+        <span><input id="reach" type="number" min="40" max="100" step="0.5" value="80"> %</span>
       </label>
     </div>
-  </header>
+  </div></header>
+
+<div class="wrap">
 
   <div class="verdict" aria-live="polite">
     <div class="stat">
@@ -144,48 +162,48 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       <div class="s" id="v-status"></div>
     </div>
     <div class="stat">
-      <div class="eyebrow"><span class="dot floor"></span> 保底所需考试分 Bare minimum</div>
+      <div class="eyebrow"><span class="dot floor"></span> 最低目标所需考试分 Minimum</div>
       <div class="v" id="v-need-floor" style="color:var(--good)">–</div>
       <div class="s" id="v-sub-floor"></div>
     </div>
     <div class="stat">
-      <div class="eyebrow"><span class="dot reach"></span> 冲刺所需考试分 Reach</div>
+      <div class="eyebrow"><span class="dot reach"></span> 进阶目标所需考试分 Stretch</div>
       <div class="v" id="v-need-reach" style="color:var(--warn)">–</div>
       <div class="s" id="v-sub-reach"></div>
     </div>
     <div class="full">
-      <span>Year 3 均分 <b id="v-y3">–</b></span>
-      <span>Year 2 均分 <b id="v-y2">–</b></span>
-      <span>已锁定 Locked in <b id="v-locked">–</b> / 100</span>
-      <span>最高可能 Best possible <b id="v-max">–</b></span>
-      <span>已出成绩 Confirmed <b id="v-conf">–</b></span>
+      <span>Year 3 均分<b id="v-y3">–</b></span>
+      <span>Year 2 均分<b id="v-y2">–</b></span>
+      <span>已锁定 Secured<b id="v-locked">–</b></span>
+      <span>最高可达 Maximum<b id="v-max">–</b></span>
+      <span>已确认考试 Confirmed<b id="v-conf">–</b></span>
     </div>
   </div>
 
   <section>
     <div class="sec-head">
       <h2>Year 3 modules 大三模块</h2>
-      <span class="note">120 credits · 拖动滑块预测，或直接输入分数</span>
+      <span class="note">拖动滑块调整预测，或直接输入精确分数</span>
     </div>
     <div class="mods" id="mods"></div>
     <div class="actions">
-      <button id="fill-floor" type="button">一键填入保底分 Fill minimum</button>
-      <button id="fill-reach" type="button">一键填入冲刺分 Fill reach</button>
+      <button id="fill-floor" type="button">应用最低目标分 Apply minimum</button>
+      <button id="fill-reach" type="button">应用进阶目标分 Apply stretch</button>
     </div>
   </section>
 
   <section>
     <div class="sec-head">
-      <h2>学位均分 vs 考试分 Degree vs exam mark</h2>
-      <span class="note">所有未出分考试按同一分数计算</span>
+      <h2>考试表现敏感度 Sensitivity</h2>
+      <span class="note">所有未确认考试按同一分数计算</span>
     </div>
     <div class="chart-box"><svg id="chart" viewBox="0 0 720 300" role="img" aria-label="Line chart of degree average against exam mark"></svg></div>
   </section>
 
   <section>
     <div class="sec-head">
-      <h2>Scenarios 情景对比</h2>
-      <span class="note">未出分考试取相同分数</span>
+      <h2>情景分析 Scenario analysis</h2>
+      <span class="note">仅列出达到最低目标的情景</span>
     </div>
     <div class="tbl"><table>
       <thead><tr><th class="num">考试分 Exam</th><th class="num">Year 3 均分</th><th class="num">学位均分 Degree</th><th>结果 Result</th></tr></thead>
@@ -195,8 +213,8 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 
   <section>
     <div class="sec-head">
-      <h2>Year 2 results 大二成绩</h2>
-      <span class="note">已确认 · 占学位 40%</span>
+      <h2>Year 2 成绩记录 Record</h2>
+      <span class="note">已确认 · 占最终学位 40%</span>
     </div>
     <div class="tbl"><table>
       <thead><tr><th>Module</th><th class="num">Credits</th><th class="num">Mark</th></tr></thead>
@@ -205,7 +223,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     </table></div>
   </section>
 
-  <p class="foot">按 40:60 年级权重和学分加权计算，中间不做四舍五入。Control &amp; Signal Processing 与 Electronics &amp; Communications 的 coursework 占模块分 20%。如果结果接近分界线，请以 Durham 官方的 rounding 和 classification 规则为准。输入内容只保存在当前浏览器。</p>
+  <p class="foot"><b>计算方法 Methodology.</b> 模块分按学分加权，Year 2 与 Year 3 均分按 40:60 合并，中间不做四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。本工具未应用 Durham University 的分级边界与 rounding 规则，临界情况请以官方规定为准。输入内容仅保存在当前浏览器。</p>
 </div>
 
 <script>
@@ -284,7 +302,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       ctl = `<div class="slide"><input id="r-${i}" type="range" min="60" max="100" step="1" value="${m.exam}" aria-label="${m.name} exam mark">
                <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} exam mark exact"></div>`;
       if (m.cwW) ctl += `<label class="field" for="cw-${i}">作业 Coursework <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label>`;
-      ctl += `<label class="toggle" for="d-${i}"><input id="d-${i}" type="checkbox" ${m.done ? "checked" : ""}> 已出分 Real result</label>`;
+      ctl += `<label class="toggle" for="d-${i}"><input id="d-${i}" type="checkbox" ${m.done ? "checked" : ""}> 已确认 Confirmed</label>`;
     }
     el.innerHTML = `<div><div class="name">${m.name}</div><div class="meta">${meta}</div></div>
       <div class="mark"><div class="big" id="mm-${i}"></div><div class="lbl" id="ml-${i}"></div></div>
@@ -330,12 +348,12 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     if (remaining === 0) return ["完成 Done", "所有考试已出分"];
     if (x > 100) return [">100%", `${goal}% 已无法达到`];
     if (x <= 0) return ["已稳 Secured", `${goal}% 已锁定`];
-    return [fmt(x), `剩余 ${remaining} 门考试都考到这个分数即可达到 ${goal}%`];
+    return [fmt(x), `剩余 ${remaining} 门考试均达此分即可达到 ${goal}%`];
   }
   function result(g) {
-    if (g >= reach - 1e-9) return ['top', '<span class="pill no">达到冲刺 Reach</span>'];
-    if (g >= floor - 1e-9) return ['hit', '<span class="pill ok">达到保底 First</span>'];
-    return ['', '<span class="pill mid">低于保底</span>'];
+    if (g >= reach - 1e-9) return ['top', '<span class="pill no">达到进阶 Stretch</span>'];
+    if (g >= floor - 1e-9) return ['hit', '<span class="pill ok">达到最低 First</span>'];
+    return ['', '<span class="pill mid">低于最低目标</span>'];
   }
 
   // ---------- update ----------
@@ -348,10 +366,10 @@ button:hover { border-color: var(--accent); color: var(--accent); }
 
     set("v-degree", fmt(deg));
     document.getElementById("v-status").innerHTML = deg >= reach - 1e-9
-      ? `<span class="pill no">达到冲刺 · +${(deg - reach).toFixed(2)} 分</span>`
+      ? `<span class="pill no">达到进阶目标 · +${(deg - reach).toFixed(2)} 分</span>`
       : deg >= floor - 1e-9
-        ? `<span class="pill ok">达到保底 · 距冲刺还差 ${(reach - deg).toFixed(2)} 分</span>`
-        : `<span class="pill mid">低于保底 ${(floor - deg).toFixed(2)} 分</span>`;
+        ? `<span class="pill ok">达到最低目标 · 距进阶目标 ${(reach - deg).toFixed(2)} 分</span>`
+        : `<span class="pill mid">低于最低目标 ${(floor - deg).toFixed(2)} 分</span>`;
     set("v-y3", fmt(y3v));
     [["floor", nF, floor], ["reach", nR, reach]].forEach(([k, x, g]) => {
       const [a, b] = needText(x, g, remaining);
@@ -369,8 +387,8 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       el.classList.toggle("done", m.exam === null || m.done);
       set("mm-" + i, fmt(modMark(m), 1));
       const lbl = document.getElementById("ml-" + i);
-      if (m.exam === null) lbl.textContent = "已确认 confirmed";
-      else if (m.done) lbl.textContent = "已确认模块分";
+      if (m.exam === null) lbl.innerHTML = '<span class="pill ok">已确认 Confirmed</span>';
+      else if (m.done) lbl.innerHTML = '<span class="pill ok">已确认 Confirmed</span>';
       else {
         const tag = (x, k) => x > 0 && x <= 100 ? `<span class="need ${k}">${x.toFixed(1)}</span>` : "";
         lbl.innerHTML = `预测 · 考试需 ${tag(nF, "floor")} ${tag(nR, "reach")}`;
@@ -415,7 +433,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
     for (let x = Math.ceil(x0 / 5) * 5; x <= x1; x += 5) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
     s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">每门未出分考试的分数 Exam mark (%)</text>`;
     // goal lines
-    [[floor, "var(--good)", "保底"], [reach, "var(--warn)", "冲刺"]].forEach(([g, c, n]) => {
+    [[floor, "var(--good)", "最低目标"], [reach, "var(--warn)", "进阶目标"]].forEach(([g, c, n]) => {
       s += `<line x1="${L}" x2="${W - R}" y1="${sy(g)}" y2="${sy(g)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
       s += `<text x="${L + 6}" y="${sy(g) - 6}" style="fill:${c}">${n} ${g}%</text>`;
     });
@@ -433,7 +451,7 @@ button:hover { border-color: var(--accent); color: var(--accent); }
       const eq = coef > 0 ? (((deg - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN;
       if (eq >= x0 && eq <= x1) {
         s += `<circle cx="${sx(eq)}" cy="${sy(deg)}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
-        s += `<text x="${sx(eq) - 10}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:700">当前 ${deg.toFixed(2)}%</text>`;
+        s += `<text x="${sx(eq) - 10}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:700">预测 ${deg.toFixed(2)}%</text>`;
       }
     } else {
       s += `<line x1="${L}" x2="${W - R}" y1="${sy(deg)}" y2="${sy(deg)}" stroke="var(--accent)" stroke-width="2.5"/>`;
