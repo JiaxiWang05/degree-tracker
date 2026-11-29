@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>BEng Degree Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column lab-notebook ledger; verdict up top, live exam controls, then the curve and the Year 2 record. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #141b2b;
+  --muted: #5b6579;
+  --line: #d9dee8;
+  --accent: #2346c9;
+  --accent-soft: #e3e9fb;
+  --good: #137a4b;
+  --good-soft: #dcf2e6;
+  --warn: #a6460c;
+  --warn-soft: #fbe7d8;
+  --band: #eaf0e6;
+  --f-display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e121b; --surface: #161c29; --ink: #e7ebf3; --muted: #95a0b5; --line: #2a3346;
+    --accent: #8ea6ff; --accent-soft: #1f2a4d; --good: #5fd39a; --good-soft: #143326;
+    --warn: #f3a46b; --warn-soft: #3a2415; --band: #18251c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e121b; --surface: #161c29; --ink: #e7ebf3; --muted: #95a0b5; --line: #2a3346;
+  --accent: #8ea6ff; --accent-soft: #1f2a4d; --good: #5fd39a; --good-soft: #143326;
+  --warn: #f3a46b; --warn-soft: #3a2415; --band: #18251c; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-display); font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; margin: 0; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.mono, td.num, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+header p { margin: 4px 0 0; color: var(--muted); }
+.target { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.target input { width: 72px; }
+.lang { font-size: 0.85rem; color: var(--accent); text-decoration: none; font-weight: 600; }
+.lang:hover { text-decoration: underline; }
+.targets { display: grid; gap: 6px; justify-items: end; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.floor { background: var(--good); } .dot.reach { background: var(--warn); }
+.need.floor { color: var(--good); background: var(--good-soft); }
+.need.reach { color: var(--warn); background: var(--warn-soft); }
+.pill.mid { background: var(--accent-soft); color: var(--accent); }
+
+input[type=number] { font-family: var(--f-mono); font-size: 0.95rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); width: 76px; text-align: right; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+
+/* verdict */
+.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.stat .v { font-family: var(--f-mono); font-size: 2.1rem; font-weight: 700; line-height: 1.1; margin-top: 4px; }
+.stat .s { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.pill.ok { background: var(--good-soft); color: var(--good); }
+.pill.no { background: var(--warn-soft); color: var(--warn); }
+.verdict .full { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+.verdict .full b { color: var(--ink); font-family: var(--f-mono); }
+
+section { display: grid; gap: 12px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.sec-head .note { color: var(--muted); font-size: 0.85rem; }
+
+/* modules */
+.mods { display: grid; gap: 10px; }
+.mod { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
+.mod.done { border-left: 4px solid var(--good); }
+.mod .name { font-weight: 600; }
+.mod .meta { color: var(--muted); font-size: 0.82rem; }
+.mod .mark { text-align: right; }
+.mod .mark .big { font-family: var(--f-mono); font-size: 1.3rem; font-weight: 700; }
+.mod .mark .lbl { font-size: 0.75rem; color: var(--muted); }
+.mod .ctl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.mod .ctl .slide { flex: 1 1 220px; min-width: 0; display: flex; gap: 10px; align-items: center; }
+.field { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--good); width: 16px; height: 16px; }
+.need { font-size: 0.8rem; font-family: var(--f-mono); color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
+
+/* chart */
+.chart-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px 6px; overflow-x: auto; }
+.chart-box svg { display: block; width: 100%; min-width: 360px; height: auto; }
+.chart-box text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+
+/* tables */
+.tbl { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 700; background: var(--accent-soft); }
+tr.hit td { background: var(--good-soft); }
+tr.top td { background: var(--warn-soft); }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font-family: var(--f-body); font-size: 0.85rem; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--accent); color: var(--accent); }
+.foot { color: var(--muted); font-size: 0.8rem; max-width: 70ch; }
+
+@media (max-width: 640px) {
+  .verdict { grid-template-columns: 1fr 1fr; }
+  .verdict .stat:first-child { grid-column: 1 / -1; }
+  .stat .v { font-size: 1.7rem; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">BEng Electronic Engineering · Year 3, 2026–27 · <a class="lang" href="index.html">中英混合</a></div>
+      <h1>Degree average tracker</h1>
+      <p>Year 2 counts 40%, Year 3 counts 60%. Bare minimum is a First (70%), reach is 80%. Tick an exam once the real mark is in.</p>
+    </div>
+    <div class="targets">
+      <label class="target" for="floor"><span class="dot floor"></span>Bare minimum
+        <input id="floor" type="number" min="40" max="100" step="0.5" value="70">%
+      </label>
+      <label class="target" for="reach"><span class="dot reach"></span>Reach
+        <input id="reach" type="number" min="40" max="100" step="0.5" value="80">%
+      </label>
+    </div>
+  </header>
+
+  <div class="verdict" aria-live="polite">
+    <div class="stat">
+      <div class="eyebrow">Projected degree</div>
+      <div class="v" id="v-degree">–</div>
+      <div class="s" id="v-status"></div>
+    </div>
+    <div class="stat">
+      <div class="eyebrow"><span class="dot floor"></span> Exam mark for bare minimum</div>
+      <div class="v" id="v-need-floor" style="color:var(--good)">–</div>
+      <div class="s" id="v-sub-floor"></div>
+    </div>
+    <div class="stat">
+      <div class="eyebrow"><span class="dot reach"></span> Exam mark for reach</div>
+      <div class="v" id="v-need-reach" style="color:var(--warn)">–</div>
+      <div class="s" id="v-sub-reach"></div>
+    </div>
+    <div class="full">
+      <span>Year 3 average <b id="v-y3">–</b></span>
+      <span>Year 2 average <b id="v-y2">–</b></span>
+      <span>Locked in so far <b id="v-locked">–</b> of 100</span>
+      <span>Best possible <b id="v-max">–</b></span>
+      <span>Exams confirmed <b id="v-conf">–</b></span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <h2>Year 3 modules</h2>
+      <span class="note">120 credits · drag to predict, type to set exactly</span>
+    </div>
+    <div class="mods" id="mods"></div>
+    <div class="actions">
+      <button id="fill-floor" type="button">Fill with bare minimum</button>
+      <button id="fill-reach" type="button">Fill with reach marks</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Degree average vs remaining exam marks</h2>
+      <span class="note">Same mark in every unconfirmed exam</span>
+    </div>
+    <div class="chart-box"><svg id="chart" viewBox="0 0 720 300" role="img" aria-label="Line chart of degree average against exam mark"></svg></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Scenarios</h2>
+      <span class="note">Unconfirmed exams all at the same mark</span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th class="num">Exam mark</th><th class="num">Year 3 avg</th><th class="num">Degree avg</th><th>Result</th></tr></thead>
+      <tbody id="scen"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Year 2 results</h2>
+      <span class="note">Confirmed · 40% of degree</span>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Module</th><th class="num">Credits</th><th class="num">Mark</th></tr></thead>
+      <tbody id="y2"></tbody>
+      <tfoot><tr><td>Average</td><td class="num">120</td><td class="num" id="y2avg"></td></tr></tfoot>
+    </table></div>
+  </section>
+
+  <p class="foot">Calculated with your 40:60 year weighting and credit-weighted module averages, with no intermediate rounding. Coursework is 20% of the module mark for Control &amp; Signal Processing and Electronics &amp; Communications. Check Durham's own rounding and classification rules before relying on a borderline result. Your entries are saved in this browser only.</p>
+</div>
+
+<script>
+(function () {
+  const Y2 = [
+    ["Electronics 2", 20, 64],
+    ["Electrical Engineering 2", 20, 76],
+    ["Engineering Design 2", 20, 81],
+    ["Engineering Mathematics 2", 20, 83],
+    ["Solid Mechanics and Structures 2", 20, 69],
+    ["Thermodynamics and Fluid Mechanics 2", 20, 64]
+  ];
+  // cwW = coursework weight in module mark; null exam = no exam (project)
+  const DEFAULT = [
+    { id: "ENGI3262", name: "Engineering Project", credits: 40, cwW: 1, cw: 76.5, exam: null, done: true },
+    { id: "ENGI3371", name: "Electrical Engineering", credits: 20, cwW: 0, cw: null, exam: 90, done: false },
+    { id: "ENGI3391", name: "Control & Signal Processing", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
+    { id: "ENGI3451", name: "Electronics and Communications", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
+    { id: "ENGI3491", name: "Digital Electronics and DSP", credits: 20, cwW: 0, cw: null, exam: 90, done: false }
+  ];
+  const KEY = "beng-tracker-v1";
+  let mods = JSON.parse(JSON.stringify(DEFAULT));
+  let floor = 70, reach = 80;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && Array.isArray(s.mods) && s.mods.length === DEFAULT.length) {
+      mods = DEFAULT.map((d, i) => Object.assign({}, d, pick(s.mods[i], ["cw", "exam", "done"])));
+      if (typeof s.floor === "number") floor = s.floor;
+      if (typeof s.reach === "number") reach = s.reach;
+    }
+  } catch (e) {}
+  function pick(o, ks) { const r = {}; ks.forEach(k => { if (o && k in o) r[k] = o[k]; }); return r; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ mods, floor, reach })); } catch (e) {} }
+
+  const y2avg = Y2.reduce((a, m) => a + m[1] * m[2], 0) / Y2.reduce((a, m) => a + m[1], 0);
+  const Y3CR = 120;
+  const fmt = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–") + "%";
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+
+  function modMark(m, examOverride) {
+    if (m.exam === null) return m.cw;
+    const e = examOverride == null ? m.exam : examOverride;
+    return m.cwW * (m.cw || 0) + (1 - m.cwW) * e;
+  }
+  function y3(override) {
+    return mods.reduce((a, m) => {
+      const ov = (override != null && m.exam !== null && !m.done) ? override : null;
+      return a + m.credits * modMark(m, ov);
+    }, 0) / Y3CR;
+  }
+  const degree = y3v => 0.4 * y2avg + 0.6 * y3v;
+
+  // fixed part of Y3 credit-sum and coefficient on uniform remaining exam mark
+  function linear() {
+    let fixed = 0, coef = 0;
+    mods.forEach(m => {
+      if (m.exam === null || m.done) fixed += m.credits * modMark(m);
+      else { fixed += m.credits * m.cwW * (m.cw || 0); coef += m.credits * (1 - m.cwW); }
+    });
+    return { fixed, coef };
+  }
+
+  // ---------- build module cards ----------
+  const host = document.getElementById("mods");
+  mods.forEach((m, i) => {
+    const el = document.createElement("div");
+    el.className = "mod";
+    el.id = "mod-" + i;
+    const meta = m.exam === null
+      ? `${m.id} · ${m.credits} credits · project mark`
+      : `${m.id} · ${m.credits} credits · ${m.cwW ? "20% coursework, 80% exam" : "100% exam"}`;
+    let ctl = "";
+    if (m.exam === null) {
+      ctl = `<label class="field" for="cw-${i}">Project mark <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label>`;
+    } else {
+      ctl = `<div class="slide"><input id="r-${i}" type="range" min="40" max="100" step="1" value="${m.exam}" aria-label="${m.name} exam mark">
+               <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} exam mark exact"></div>`;
+      if (m.cwW) ctl += `<label class="field" for="cw-${i}">Coursework <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label>`;
+      ctl += `<label class="toggle" for="d-${i}"><input id="d-${i}" type="checkbox" ${m.done ? "checked" : ""}> Real result</label>`;
+    }
+    el.innerHTML = `<div><div class="name">${m.name}</div><div class="meta">${meta}</div></div>
+      <div class="mark"><div class="big" id="mm-${i}"></div><div class="lbl" id="ml-${i}"></div></div>
+      <div class="ctl">${ctl}</div>`;
+    host.appendChild(el);
+
+    const r = el.querySelector("#r-" + i), e = el.querySelector("#e-" + i),
+          c = el.querySelector("#cw-" + i), d = el.querySelector("#d-" + i);
+    if (r) r.addEventListener("input", () => { m.exam = +r.value; e.value = r.value; update(); });
+    if (e) e.addEventListener("input", () => { const v = parseFloat(e.value); if (!isNaN(v)) { m.exam = clamp(v, 0, 100); r.value = m.exam; update(); } });
+    if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
+    if (d) d.addEventListener("change", () => { m.done = d.checked; update(); });
+  });
+
+  document.getElementById("y2").innerHTML = Y2.map(m => `<tr><td>${m[0]}</td><td class="num">${m[1]}</td><td class="num">${m[2]}%</td></tr>`).join("");
+  document.getElementById("y2avg").textContent = fmt(y2avg);
+
+  const fIn = document.getElementById("floor"), rIn = document.getElementById("reach");
+  fIn.value = floor; rIn.value = reach;
+  fIn.addEventListener("input", () => { const v = parseFloat(fIn.value); if (!isNaN(v)) { floor = v; update(); } });
+  rIn.addEventListener("input", () => { const v = parseFloat(rIn.value); if (!isNaN(v)) { reach = v; update(); } });
+
+  function fill(goal) {
+    const x = needFor(goal);
+    if (!isFinite(x)) return;
+    const v = clamp(Math.ceil(x), 0, 100);
+    mods.forEach((m, i) => {
+      if (m.exam === null || m.done) return;
+      m.exam = v;
+      document.getElementById("r-" + i).value = v;
+      document.getElementById("e-" + i).value = v;
+    });
+    update();
+  }
+  document.getElementById("fill-floor").addEventListener("click", () => fill(floor));
+  document.getElementById("fill-reach").addEventListener("click", () => fill(reach));
+
+  function needFor(goal) {
+    const { fixed, coef } = linear();
+    return coef > 0 ? (((goal - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN;
+  }
+  function needText(x, goal, remaining) {
+    if (remaining === 0) return ["Done", "All exam marks confirmed"];
+    if (x > 100) return [">100%", `${goal}% is out of reach now`];
+    if (x <= 0) return ["Secured", `${goal}% is locked in whatever happens`];
+    return [fmt(x), `Same mark in ${remaining} exam${remaining > 1 ? "s" : ""} gives ${goal}%`];
+  }
+  function result(g) {
+    if (g >= reach - 1e-9) return ['top', '<span class="pill no">Reach met</span>'];
+    if (g >= floor - 1e-9) return ['hit', '<span class="pill ok">Minimum met</span>'];
+    return ['', '<span class="pill mid">Below minimum</span>'];
+  }
+
+  // ---------- update ----------
+  function update() {
+    save();
+    const y3v = y3(), deg = degree(y3v);
+    const { fixed, coef } = linear();
+    const nF = needFor(floor), nR = needFor(reach);
+    const remaining = mods.filter(m => m.exam !== null && !m.done).length;
+
+    set("v-degree", fmt(deg));
+    document.getElementById("v-status").innerHTML = deg >= reach - 1e-9
+      ? `<span class="pill no">Reach met · +${(deg - reach).toFixed(2)} pts</span>`
+      : deg >= floor - 1e-9
+        ? `<span class="pill ok">Minimum met · ${(reach - deg).toFixed(2)} pts off reach</span>`
+        : `<span class="pill mid">${(floor - deg).toFixed(2)} pts below minimum</span>`;
+    set("v-y3", fmt(y3v));
+    [["floor", nF, floor], ["reach", nR, reach]].forEach(([k, x, g]) => {
+      const [a, b] = needText(x, g, remaining);
+      set("v-need-" + k, a); set("v-sub-" + k, b);
+    });
+    set("v-y2", fmt(y2avg));
+    set("v-locked", (0.4 * y2avg + 0.6 * fixed / Y3CR).toFixed(2));
+    set("v-max", fmt(degree((fixed + coef * 100) / Y3CR)));
+    const total = mods.filter(m => m.exam !== null).length;
+    set("v-conf", `${total - remaining} / ${total}`);
+
+
+    mods.forEach((m, i) => {
+      const el = document.getElementById("mod-" + i);
+      el.classList.toggle("done", m.exam === null || m.done);
+      set("mm-" + i, fmt(modMark(m), 1));
+      const lbl = document.getElementById("ml-" + i);
+      if (m.exam === null) lbl.textContent = "confirmed";
+      else if (m.done) lbl.textContent = "confirmed module mark";
+      else {
+        const tag = (x, k) => x > 0 && x <= 100 ? `<span class="need ${k}">${x.toFixed(1)}</span>` : "";
+        lbl.innerHTML = `predicted · exam needs ${tag(nF, "floor")} ${tag(nR, "reach")}`;
+      }
+      const r = document.getElementById("r-" + i);
+      if (r) r.setAttribute("aria-valuetext", m.exam + " percent");
+    });
+
+    // scenarios
+    const marks = [50, 55, 60, 63, 65, 70, 75, 80, 85, 90, 95, 100];
+    document.getElementById("scen").innerHTML = remaining === 0
+      ? `<tr><td colspan="4">All exams confirmed. Final degree average ${fmt(deg)}.</td></tr>`
+      : marks.map(x => { const a = y3(x), g = degree(a), [cls, pill] = result(g);
+          return `<tr class="${cls}"><td class="num">${x}%</td><td class="num">${fmt(a)}</td><td class="num">${fmt(g)}</td><td>${pill}</td></tr>`; }).join("");
+
+    drawChart(deg, nF, nR, coef, fixed, remaining);
+  }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+
+  // ---------- chart ----------
+  function drawChart(deg, nF, nR, coef, fixed, remaining) {
+    const svg = document.getElementById("chart");
+    const W = 720, H = 300, L = 52, R = 20, T = 16, B = 40;
+    const x0 = 50, x1 = 100;
+    const degAt = x => degree((fixed + coef * x) / Y3CR);
+    let yMin = Math.floor(Math.min(degAt(x0), floor, deg) / 2) * 2 - 2;
+    let yMax = Math.ceil(Math.max(degAt(x1), reach, deg) / 2) * 2 + 2;
+    if (yMax - yMin < 8) yMax = yMin + 8;
+    const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R);
+    const sy = y => T + (yMax - y) / (yMax - yMin) * (H - T - B);
+    let s = "";
+    // band between minimum and reach
+    if (reach > floor) {
+      const top = sy(Math.min(yMax, reach)), bot = sy(Math.max(floor, yMin));
+      s += `<rect x="${L}" y="${top}" width="${W - L - R}" height="${bot - top}" fill="var(--band)"/>`;
+    }
+    const step = (yMax - yMin) > 16 ? 4 : 2;
+    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)" stroke-width="1"/>`;
+      s += `<text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
+    }
+    for (let x = x0; x <= x1; x += 10) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
+    s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Exam mark in each unconfirmed exam (%)</text>`;
+    // goal lines
+    [[floor, "var(--good)", "Bare minimum"], [reach, "var(--warn)", "Reach"]].forEach(([g, c, n]) => {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(g)}" y2="${sy(g)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      s += `<text x="${L + 6}" y="${sy(g) - 6}" style="fill:${c}">${n} ${g}%</text>`;
+    });
+    if (remaining > 0) {
+      // area + line
+      s += `<path d="M${sx(x0)},${sy(degAt(x0))} L${sx(x1)},${sy(degAt(x1))} L${sx(x1)},${sy(yMin)} L${sx(x0)},${sy(yMin)} Z" fill="var(--accent)" fill-opacity="0.08"/>`;
+      s += `<line x1="${sx(x0)}" y1="${sy(degAt(x0))}" x2="${sx(x1)}" y2="${sy(degAt(x1))}" stroke="var(--accent)" stroke-width="2.5"/>`;
+      [[nF, floor, "var(--good)"], [nR, reach, "var(--warn)"]].forEach(([x, g, c]) => {
+        if (!(x >= x0 && x <= x1)) return;
+        s += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${sy(g)}" y2="${sy(yMin)}" stroke="${c}" stroke-width="1" stroke-dasharray="2 3"/>`;
+        s += `<circle cx="${sx(x)}" cy="${sy(g)}" r="4.5" fill="${c}"/>`;
+        s += `<text x="${sx(x) + 8}" y="${sy(g) + 16}" style="fill:${c}">need ${x.toFixed(1)}</text>`;
+      });
+      // you are here: equivalent uniform mark for current predictions
+      const eq = coef > 0 ? (((deg - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN;
+      if (eq >= x0 && eq <= x1) {
+        s += `<circle cx="${sx(eq)}" cy="${sy(deg)}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+        s += `<text x="${sx(eq) - 10}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:700">You: ${deg.toFixed(2)}%</text>`;
+      }
+    } else {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(deg)}" y2="${sy(deg)}" stroke="var(--accent)" stroke-width="2.5"/>`;
+      s += `<text x="${W - R - 6}" y="${sy(deg) - 8}" text-anchor="end" style="fill:var(--accent);font-weight:700">Final ${deg.toFixed(2)}%</text>`;
+    }
+    svg.innerHTML = s;
+  }
+
+  update();
+})();
+</script>
+
+</html>
