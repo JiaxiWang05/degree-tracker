@@ -1,0 +1,495 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600__FONTS__&display=swap">
+<style>
+/* Layout: one calm column of cards. Scale bar verdict, two target gauges, exam grid, sensitivity chart, Year 2 bars. */
+:root {
+  --bg: #f4f5f8;
+  --card: #ffffff;
+  --ink: #18212f;
+  --muted: #677185;
+  --faint: #a3abba;
+  --line: #e3e6ec;
+  --track: #e9ecf1;
+  --accent: #23407a;
+  --accent-soft: #e6ecf7;
+  --first: #2f7d57;
+  --first-soft: #e3f1e9;
+  --stretch: #b57b1d;
+  --stretch-soft: #f8eedc;
+  --f-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
+    --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
+  --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; min-width: 0; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 4px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.lang { font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.lang:hover { border-color: var(--accent); }
+.sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.sec .note { font-size: 0.8rem; color: var(--muted); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* hero */
+.hero { display: grid; gap: 22px; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 24px; }
+.big { font-family: var(--f-mono); font-size: 3.2rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.pill.first { background: var(--first-soft); color: var(--first); }
+.pill.stretch { background: var(--stretch-soft); color: var(--stretch); }
+.pill.below { background: var(--accent-soft); color: var(--accent); }
+.scale { position: relative; padding-top: 30px; }
+.bar { position: relative; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; }
+.zone.first { background: var(--first-soft); }
+.zone.stretch { background: var(--stretch-soft); }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+.marker { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--f-mono); font-size: 0.75rem; font-weight: 600; color: var(--accent); white-space: nowrap; transition: left .25s ease; }
+.marker::after { content: ""; display: block; width: 2px; height: 14px; background: var(--accent); margin: 2px auto 0; }
+.ticks { position: relative; height: 34px; margin-top: 6px; }
+.ticks span { position: absolute; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); text-align: center; white-space: nowrap; line-height: 1.25; }
+.ticks b { display: block; font-family: var(--f-mono); color: var(--ink); font-weight: 500; }
+.minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; gap: 12px; }
+.minis div b { display: block; font-family: var(--f-mono); font-size: 1.1rem; font-weight: 600; margin-top: 2px; }
+
+/* gauges */
+.goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.goal { display: flex; gap: 20px; align-items: center; }
+.ring { width: 112px; height: 112px; flex: none; }
+.ring circle { fill: none; stroke-width: 10; }
+.ring .bg { stroke: var(--track); }
+.ring .fg { stroke-linecap: round; transition: stroke-dashoffset .3s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { font-family: var(--f-mono); font-weight: 600; font-size: 19px; fill: var(--ink); text-anchor: middle; }
+.goal.first .fg { stroke: var(--first); }
+.goal.stretch .fg { stroke: var(--stretch); }
+.goal h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.goal p { margin: 4px 0 10px; font-size: 0.8rem; color: var(--muted); }
+.tgt { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+.tgt input { width: 58px; font-family: var(--f-mono); font-size: 0.85rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); text-align: right; }
+
+/* exams */
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--muted); }
+.seg button { font-family: var(--f-sans); font-size: 0.78rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button:hover { border-color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.first { background: var(--first); } .dot.stretch { background: var(--stretch); }
+.project { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: var(--bg); margin-bottom: 14px; }
+.project .name { font-weight: 600; }
+.meta { font-size: 0.76rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.exam { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 12px; min-width: 0; transition: border-color .2s; }
+.exam.done { border-color: var(--first); background: linear-gradient(var(--first-soft), var(--first-soft)) top / 100% 4px no-repeat, var(--card); }
+.ex-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.ex-top .name { font-weight: 600; line-height: 1.3; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.chk input { accent-color: var(--first); margin: 0; }
+.exam.done .chk { color: var(--first); border-color: var(--first); }
+.ex-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.mark-in { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--f-mono); font-size: 1.9rem; font-weight: 600; }
+.mark-in input { font: inherit; width: 3.4ch; border: 0; border-bottom: 2px dashed var(--line); background: transparent; color: var(--ink); padding: 0; text-align: right; -moz-appearance: textfield; }
+.mark-in input::-webkit-inner-spin-button, .mark-in input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.mark-in input:hover { border-bottom-color: var(--accent); }
+.mark-in small { font-size: 1rem; color: var(--muted); }
+.mod-mark { text-align: right; font-size: 0.75rem; color: var(--muted); }
+.mod-mark b { display: block; font-family: var(--f-mono); font-size: 1rem; color: var(--ink); font-weight: 600; }
+.track { position: relative; padding-bottom: 10px; }
+.track input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
+.tick { position: absolute; bottom: 0; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-1px); }
+.tick.first { background: var(--first); } .tick.stretch { background: var(--stretch); }
+.exam.done .tick { display: none; }
+.cw { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.project .cw { background: var(--card); }
+.cw input, .project input { width: 70px; font-family: var(--f-mono); font-size: 0.85rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); text-align: right; }
+
+/* chart */
+.chart { overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 380px; height: auto; }
+.chart text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.scen { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 18px; }
+.scen div { border-radius: 10px; padding: 8px 10px; background: var(--bg); text-align: center; }
+.scen div.first { background: var(--first-soft); }
+.scen div.stretch { background: var(--stretch-soft); }
+.scen small { display: block; font-size: 0.7rem; color: var(--muted); }
+.scen b { font-family: var(--f-mono); font-size: 0.95rem; font-weight: 600; }
+
+/* year 2 bars */
+.y2 { display: grid; gap: 10px; }
+.y2row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 0.85rem; }
+.y2row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.y2bar { height: 10px; border-radius: 999px; background: var(--track); position: relative; }
+.y2bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); opacity: .85; }
+.y2bar i.hi { background: var(--first); opacity: 1; }
+.y2row .v { text-align: right; font-family: var(--f-mono); font-weight: 600; }
+.y2avg { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; font-weight: 600; }
+
+.foot { color: var(--muted); font-size: 0.75rem; max-width: 80ch; margin: 4px 0 0; }
+
+@media (max-width: 720px) {
+  .goals, .grid { grid-template-columns: 1fr; }
+  .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .big { font-size: 2.6rem; }
+  .y2row { grid-template-columns: minmax(0, 1fr) 90px 44px; }
+  .ring { width: 92px; height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="label">BEng Electronic Engineering · 2026–27</div>
+      <h1 id="t-title"></h1>
+    </div>
+    __LANGLINK__
+  </div>
+
+  <div class="card hero" aria-live="polite">
+    <div class="hero-top">
+      <div>
+        <div class="label" id="t-projected"></div>
+        <div class="big" id="v-degree">–</div>
+      </div>
+      <span class="pill" id="v-status"></span>
+    </div>
+    <div class="scale">
+      <div class="marker" id="v-marker"></div>
+      <div class="bar"><div class="zone first" id="z-first"></div><div class="zone stretch" id="z-stretch"></div><div class="fill" id="v-fill"></div></div>
+      <div class="ticks" id="v-ticks"></div>
+    </div>
+    <div class="minis">
+      <div><span class="label" id="t-y2"></span><b id="v-y2">–</b></div>
+      <div><span class="label" id="t-y3"></span><b id="v-y3">–</b></div>
+      <div><span class="label" id="t-max"></span><b id="v-max">–</b></div>
+      <div><span class="label" id="t-conf"></span><b id="v-conf">–</b></div>
+    </div>
+  </div>
+
+  <div class="goals">
+    <div class="card goal first">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="48"/><circle class="fg" id="ring-first" cx="60" cy="60" r="48"/><text x="60" y="67" id="ring-first-t">–</text></svg>
+      <div>
+        <h3 id="t-forFirst"></h3>
+        <p id="sub-first"></p>
+        <label class="tgt" for="floor"><span id="t-target1"></span> <input id="floor" type="number" min="40" max="100" step="0.5" value="70">%</label>
+      </div>
+    </div>
+    <div class="card goal stretch">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="48"/><circle class="fg" id="ring-stretch" cx="60" cy="60" r="48"/><text x="60" y="67" id="ring-stretch-t">–</text></svg>
+      <div>
+        <h3 id="t-forStretch"></h3>
+        <p id="sub-stretch"></p>
+        <label class="tgt" for="reach"><span id="t-target2"></span> <input id="reach" type="number" min="40" max="100" step="0.5" value="80">%</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">
+      <h2 id="t-exams"></h2>
+      <div class="seg"><span id="t-apply"></span>
+        <button type="button" id="fill-floor"><span class="dot first"></span><span id="t-applyMin"></span></button>
+        <button type="button" id="fill-reach"><span class="dot stretch"></span><span id="t-applyStretch"></span></button>
+      </div>
+    </div>
+    <div class="project">
+      <div><div class="name">Engineering Project</div><div class="meta" id="proj-meta"></div></div>
+      <label class="cw" for="cw-0"><span id="t-projMark"></span><span><input id="cw-0" type="number" min="0" max="100" step="0.5"> %</span></label>
+    </div>
+    <div class="grid" id="mods"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2 id="t-chart"></h2><span class="note" id="t-chartNote"></span></div>
+    <div class="chart"><svg id="chart" viewBox="0 0 720 280" role="img"></svg></div>
+    <div class="legend">
+      <span><span class="dot first"></span><span id="lg-first"></span></span>
+      <span><span class="dot stretch"></span><span id="lg-stretch"></span></span>
+    </div>
+    <div class="scen" id="scen"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec"><h2 id="t-y2title"></h2><span class="note" id="t-y2note"></span></div>
+    <div class="y2" id="y2"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const LANG = "__LANG__";
+  const I18N = {
+    en: {
+      title: "Degree Forecast", projected: "Projected degree average",
+      stStretch: "Stretch target met", stFirst: d => `First secured · ${d} pts to stretch`, stBelow: d => `${d} pts below First`,
+      y2: "Year 2 avg", y3: "Year 3 avg", max: "Max attainable", conf: "Exams confirmed",
+      forFirst: "Exam mark for a First", forStretch: "Exam mark for stretch target",
+      need: n => `Needed in each of ${n} remaining exam${n > 1 ? "s" : ""}`, secured: "Already secured", unreachable: "No longer attainable", allDone: "All exams confirmed",
+      target: "Target", exams: "Year 3 modules", apply: "Set all exams to", applyMin: "First minimum", applyStretch: "Stretch target",
+      projMeta: "ENGI3262 · 40 credits · confirmed", projMark: "Mark", credits: "credits", examOnly: "100% exam", split: "20% coursework · 80% exam",
+      module: "Module", cw: "Coursework", confirmed: "Confirmed",
+      chart: "How exam marks move your degree", chartNote: "Same mark in every unconfirmed exam", xlab: "Exam mark (%)", you: "You",
+      lgFirst: "First (70%)", lgStretch: "Stretch target", exam: "exam", degree: "degree",
+      y2title: "Year 2 record", y2note: "40% of final degree", avg: "Average",
+      zone2: "2:1", zoneFirst: "First", zoneStretch: "Stretch",
+      method: "Credit-weighted module marks; Year 2 and Year 3 combined 40:60 with no intermediate rounding. Coursework is 20% of the module mark for ENGI3391 and ENGI3451. Durham classification boundaries and rounding rules are not applied. Entries are saved in this browser only."
+    },
+    zh: {
+      title: "学位成绩预测 Degree Forecast", projected: "预计学位均分 Projected",
+      stStretch: "达到进阶目标 Stretch", stFirst: d => `已达 First · 距进阶目标 ${d} 分`, stBelow: d => `距 First 还差 ${d} 分`,
+      y2: "Year 2 均分", y3: "Year 3 均分", max: "最高可达", conf: "已确认考试",
+      forFirst: "达到 First 所需考试分", forStretch: "达到进阶目标所需考试分",
+      need: n => `剩余 ${n} 门考试每门需要`, secured: "已锁定", unreachable: "已无法达到", allDone: "所有考试已确认",
+      target: "目标", exams: "大三模块 Year 3", apply: "一键设为", applyMin: "First 最低分", applyStretch: "进阶目标分",
+      projMeta: "ENGI3262 · 40 学分 · 已确认", projMark: "分数", credits: "学分", examOnly: "100% 考试", split: "20% 作业 · 80% 考试",
+      module: "模块分", cw: "作业 Coursework", confirmed: "已确认",
+      chart: "考试分数对学位均分的影响", chartNote: "所有未确认考试取相同分数", xlab: "考试分数 Exam mark (%)", you: "当前",
+      lgFirst: "First (70%)", lgStretch: "进阶目标 Stretch", exam: "考试", degree: "学位",
+      y2title: "大二成绩 Year 2", y2note: "占最终学位 40%", avg: "均分 Average",
+      zone2: "2:1", zoneFirst: "First", zoneStretch: "进阶",
+      method: "模块分按学分加权，Year 2 与 Year 3 按 40:60 合并，中间不四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。未应用 Durham 官方分级边界与 rounding 规则。输入内容仅保存在当前浏览器。"
+    }
+  };
+  const T = I18N[LANG];
+  document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+
+  const Y2 = [
+    ["Electronics 2", 20, 64], ["Electrical Engineering 2", 20, 76], ["Engineering Design 2", 20, 81],
+    ["Engineering Mathematics 2", 20, 83], ["Solid Mechanics and Structures 2", 20, 69], ["Thermodynamics and Fluid Mechanics 2", 20, 64]
+  ];
+  const DEFAULT = [
+    { id: "ENGI3262", name: "Engineering Project", credits: 40, cwW: 1, cw: 76.5, exam: null, done: true },
+    { id: "ENGI3371", name: "Electrical Engineering", credits: 20, cwW: 0, cw: null, exam: 90, done: false },
+    { id: "ENGI3391", name: "Control & Signal Processing", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
+    { id: "ENGI3451", name: "Electronics and Communications", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
+    { id: "ENGI3491", name: "Digital Electronics and DSP", credits: 20, cwW: 0, cw: null, exam: 90, done: false }
+  ];
+  const KEY = "beng-tracker-v1";
+  let mods = JSON.parse(JSON.stringify(DEFAULT));
+  let floor = 70, reach = 80;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && Array.isArray(s.mods) && s.mods.length === DEFAULT.length) {
+      mods = DEFAULT.map((d, i) => Object.assign({}, d, pick(s.mods[i], ["cw", "exam", "done"])));
+      if (typeof s.floor === "number") floor = s.floor;
+      if (typeof s.reach === "number") reach = s.reach;
+    }
+  } catch (e) {}
+  function pick(o, ks) { const r = {}; ks.forEach(k => { if (o && k in o && o[k] !== undefined) r[k] = o[k]; }); return r; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ mods, floor, reach })); } catch (e) {} }
+
+  const $ = id => document.getElementById(id);
+  const set = (id, t) => { $(id).textContent = t; };
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const fmt = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–") + "%";
+  const y2avg = Y2.reduce((a, m) => a + m[1] * m[2], 0) / Y2.reduce((a, m) => a + m[1], 0);
+  const Y3CR = 120;
+  const modMark = (m, ov) => m.exam === null ? m.cw : m.cwW * (m.cw || 0) + (1 - m.cwW) * (ov == null ? m.exam : ov);
+  const y3 = ov => mods.reduce((a, m) => a + m.credits * modMark(m, (ov != null && m.exam !== null && !m.done) ? ov : null), 0) / Y3CR;
+  const degree = y3v => 0.4 * y2avg + 0.6 * y3v;
+  function linear() {
+    let fixed = 0, coef = 0;
+    mods.forEach(m => {
+      if (m.exam === null || m.done) fixed += m.credits * modMark(m);
+      else { fixed += m.credits * m.cwW * (m.cw || 0); coef += m.credits * (1 - m.cwW); }
+    });
+    return { fixed, coef };
+  }
+  function needFor(goal) { const { fixed, coef } = linear(); return coef > 0 ? (((goal - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN; }
+
+  // static text
+  const txt = { "t-title": "title", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
+    "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-target1": "target", "t-target2": "target", "t-exams": "exams",
+    "t-apply": "apply", "t-applyMin": "applyMin", "t-applyStretch": "applyStretch", "proj-meta": "projMeta", "t-projMark": "projMark",
+    "t-chart": "chart", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
+  Object.keys(txt).forEach(id => set(id, T[txt[id]]));
+  $("chart").setAttribute("aria-label", T.chart);
+
+  // year 2 bars
+  const y2max = 100;
+  $("y2").innerHTML = Y2.map(m => `<div class="y2row"><span class="nm" title="${m[0]}">${m[0]}</span><div class="y2bar"><i class="${m[2] >= 70 ? "hi" : ""}" style="width:${m[2] / y2max * 100}%"></i></div><span class="v">${m[2]}</span></div>`).join("")
+    + `<div class="y2avg"><span>${T.avg}</span><span class="num">${fmt(y2avg)}</span></div>`;
+
+  // project
+  const pIn = $("cw-0");
+  pIn.value = mods[0].cw;
+  pIn.addEventListener("input", () => { const v = parseFloat(pIn.value); if (!isNaN(v)) { mods[0].cw = clamp(v, 0, 100); update(); } });
+
+  // exam cards
+  const RMIN = 50, RMAX = 100;
+  mods.forEach((m, i) => {
+    if (m.exam === null) return;
+    const el = document.createElement("div");
+    el.className = "exam"; el.id = "mod-" + i;
+    el.innerHTML = `
+      <div class="ex-top">
+        <div><div class="name">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? T.split : T.examOnly}</div></div>
+        <label class="chk" for="d-${i}"><input id="d-${i}" type="checkbox"${m.done ? " checked" : ""}>${T.confirmed}</label>
+      </div>
+      <div class="ex-mid">
+        <label class="mark-in" for="e-${i}"><input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}"><small>%</small></label>
+        <div class="mod-mark">${T.module}<b id="mm-${i}"></b></div>
+      </div>
+      <div class="track">
+        <input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}">
+        <span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span>
+      </div>
+      ${m.cwW ? `<label class="cw" for="cw-${i}"><span>${T.cw}</span><span><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"> %</span></label>` : ""}`;
+    $("mods").appendChild(el);
+    const r = $("r-" + i), e = $("e-" + i), c = $("cw-" + i), d = $("d-" + i);
+    r.addEventListener("input", () => { m.exam = +r.value; e.value = r.value; update(); });
+    e.addEventListener("input", () => { const v = parseFloat(e.value); if (!isNaN(v)) { m.exam = clamp(v, 0, 100); r.value = m.exam; update(); } });
+    if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
+    d.addEventListener("change", () => { m.done = d.checked; update(); });
+  });
+  const tickLeft = x => { const p = clamp((x - RMIN) / (RMAX - RMIN), 0, 1); return `calc(${p * 100}% + ${8 - p * 16}px)`; };
+
+  // targets
+  $("floor").value = floor; $("reach").value = reach;
+  $("floor").addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { floor = v; update(); } });
+  $("reach").addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { reach = v; update(); } });
+  function fill(goal) {
+    const x = needFor(goal); if (!isFinite(x)) return;
+    const v = clamp(Math.ceil(x), 0, 100);
+    mods.forEach((m, i) => { if (m.exam === null || m.done) return; m.exam = v; $("r-" + i).value = v; $("e-" + i).value = v; });
+    update();
+  }
+  $("fill-floor").addEventListener("click", () => fill(floor));
+  $("fill-reach").addEventListener("click", () => fill(reach));
+
+  // scale bar
+  const S0 = 60, S1 = 90;
+  const sp = x => clamp((x - S0) / (S1 - S0), 0, 1) * 100;
+
+  const CIRC = 2 * Math.PI * 48;
+  function ring(id, x, remaining) {
+    const fg = $(id), t = $(id + "-t");
+    fg.setAttribute("stroke-dasharray", CIRC.toFixed(1));
+    let label, frac;
+    if (remaining === 0) { label = "✓"; frac = 1; }
+    else if (x > 100) { label = ">100"; frac = 1; }
+    else if (x <= 0) { label = "✓"; frac = 1; }
+    else { label = x.toFixed(1); frac = x / 100; }
+    fg.setAttribute("stroke-dashoffset", (CIRC * (1 - frac)).toFixed(1));
+    t.textContent = label;
+  }
+  function needSub(x, remaining) {
+    if (remaining === 0) return T.allDone;
+    if (x > 100) return T.unreachable;
+    if (x <= 0) return T.secured;
+    return T.need(remaining);
+  }
+
+  function update() {
+    save();
+    const y3v = y3(), deg = degree(y3v);
+    const { fixed, coef } = linear();
+    const nF = needFor(floor), nR = needFor(reach);
+    const exams = mods.filter(m => m.exam !== null);
+    const remaining = exams.filter(m => !m.done).length;
+
+    set("v-degree", fmt(deg));
+    const st = $("v-status");
+    if (deg >= reach - 1e-9) { st.className = "pill stretch"; st.textContent = T.stStretch; }
+    else if (deg >= floor - 1e-9) { st.className = "pill first"; st.textContent = T.stFirst((reach - deg).toFixed(2)); }
+    else { st.className = "pill below"; st.textContent = T.stBelow((floor - deg).toFixed(2)); }
+
+    $("z-first").style.left = sp(floor) + "%"; $("z-first").style.width = (sp(reach) - sp(floor)) + "%";
+    $("z-stretch").style.left = sp(reach) + "%"; $("z-stretch").style.width = (100 - sp(reach)) + "%";
+    $("v-fill").style.width = sp(deg) + "%";
+    const mk = $("v-marker"); mk.style.left = sp(deg) + "%"; mk.textContent = `${T.you} ${deg.toFixed(1)}`;
+    $("v-ticks").innerHTML = [[S0, ""], [floor, T.zoneFirst], [reach, T.zoneStretch], [S1, ""]]
+      .map(([x, n]) => `<span style="left:${sp(x)}%;${x === S0 ? "transform:none;text-align:left" : x === S1 ? "transform:translateX(-100%);text-align:right" : ""}"><b>${x}</b>${n}</span>`).join("");
+
+    set("v-y2", fmt(y2avg)); set("v-y3", fmt(y3v));
+    set("v-max", fmt(degree((fixed + coef * 100) / Y3CR)));
+    set("v-conf", `${exams.length - remaining} / ${exams.length}`);
+
+    ring("ring-first", nF, remaining); set("sub-first", needSub(nF, remaining));
+    ring("ring-stretch", nR, remaining); set("sub-stretch", needSub(nR, remaining));
+    set("lg-first", `${T.lgFirst.replace("70", floor)}`);
+
+    mods.forEach((m, i) => {
+      if (m.exam === null) return;
+      $("mod-" + i).classList.toggle("done", m.done);
+      set("mm-" + i, fmt(modMark(m), 1));
+      const tf = $("tf-" + i), ts = $("ts-" + i);
+      tf.hidden = !(nF >= RMIN && nF <= RMAX); ts.hidden = !(nR >= RMIN && nR <= RMAX);
+      tf.style.left = tickLeft(nF); ts.style.left = tickLeft(nR);
+      tf.title = `${T.forFirst}: ${nF.toFixed(1)}`; ts.title = `${T.forStretch}: ${nR.toFixed(1)}`;
+    });
+
+    // scenarios (only outcomes at or above the First target)
+    const marks = [...new Set([Math.ceil(nF), 65, 70, 75, 80, 85, 90, 95, 100])]
+      .filter(x => x >= 0 && x <= 100 && degree(y3(x)) >= floor - 1e-9).sort((a, b) => a - b);
+    $("scen").innerHTML = remaining === 0 ? "" : marks.map(x => {
+      const g = degree(y3(x)); const cls = g >= reach - 1e-9 ? "stretch" : "first";
+      return `<div class="${cls}"><small>${T.exam} ${x}%</small><b>${g.toFixed(1)}</b><small>${T.degree}</small></div>`;
+    }).join("");
+
+    drawChart(deg, nF, nR, coef, fixed, remaining);
+  }
+
+  function drawChart(deg, nF, nR, coef, fixed, remaining) {
+    const svg = $("chart");
+    const W = 720, H = 280, L = 44, R = 16, Tp = 14, B = 40;
+    const x0 = isFinite(nF) && nF > 0 && nF < 100 ? Math.floor(nF) : 50, x1 = 100;
+    const degAt = x => degree((fixed + coef * x) / Y3CR);
+    const yMin = Math.floor(floor) - 1;
+    let yMax = Math.ceil(Math.max(degAt(x1), reach, deg)) + 1;
+    const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R);
+    const sy = y => Tp + (yMax - y) / (yMax - yMin) * (H - Tp - B);
+    let s = "";
+    s += `<rect x="${L}" y="${sy(yMax)}" width="${W - L - R}" height="${sy(reach) - sy(yMax)}" fill="var(--stretch-soft)"/>`;
+    s += `<rect x="${L}" y="${sy(reach)}" width="${W - L - R}" height="${sy(floor) - sy(reach)}" fill="var(--first-soft)"/>`;
+    const step = (yMax - yMin) > 12 ? 4 : 2;
+    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/>`;
+      s += `<text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
+    }
+    for (let x = Math.ceil(x0 / 5) * 5; x <= x1; x += 5) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
+    s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${T.xlab}</text>`;
+    [[floor, "var(--first)"], [reach, "var(--stretch)"]].forEach(([g, c]) => {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(g)}" y2="${sy(g)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    });
+    if (remaining > 0) {
+      s += `<path d="M${sx(x0)},${sy(degAt(x0))} L${sx(x1)},${sy(degAt(x1))}" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      [[nF, floor, "var(--first)"], [nR, reach, "var(--stretch)"]].forEach(([x, g, c]) => {
+        if (!(x >= x0 && x <= x1)) return;
+        s += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${sy(g)}" y2="${H - B}" stroke="${c}" stroke-dasharray="2 3"/>`;
+        s += `<circle cx="${sx(x)}" cy="${sy(g)}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;
+        s += `<text x="${sx(x) + 8}" y="${sy(g) + 16}" style="fill:${c};font-weight:600">${x.toFixed(1)}</text>`;
+      });
+      const eq = coef > 0 ? (((deg - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN;
+      if (eq >= x0 && eq <= x1) {
+        s += `<circle cx="${sx(eq)}" cy="${sy(deg)}" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/>`;
+        s += `<text x="${sx(eq) - 12}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:600">${T.you} ${deg.toFixed(2)}</text>`;
+      }
+    } else {
+      s += `<line x1="${L}" x2="${W - R}" y1="${sy(deg)}" y2="${sy(deg)}" stroke="var(--accent)" stroke-width="3"/>`;
+    }
+    svg.innerHTML = s;
+  }
+
+  update();
+})();
+</script>
