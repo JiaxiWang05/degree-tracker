@@ -120,6 +120,33 @@ input[type=number] { font-size: 0.88rem; padding: 4px 6px; border: 1px solid var
 .keys i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .keys b { font-family: var(--f-mono); color: var(--ink); font-weight: 600; }
 
+.lvl { font-size: 0.64rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.lvl.stretch { background: var(--stretch-soft); color: var(--stretch); }
+.lvl.first { background: var(--first-soft); color: var(--first); }
+.lvl.below { background: var(--accent-soft); color: var(--accent); }
+.mrow.done .lvl { display: none; }
+.stack div { display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 0.72rem; font-weight: 600; color: #fff; overflow: hidden; white-space: nowrap; }
+.stack div.lt { color: var(--ink); }
+
+/* applications extras */
+.types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.type { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.type .n { font-family: var(--f-mono); font-size: 1.4rem; font-weight: 600; line-height: 1.1; }
+.type .d { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.type .who { font-size: 0.72rem; margin-top: 6px; line-height: 1.45; }
+.arow .note2 { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.cals { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.mcal h3 { margin: 0 0 6px; font-size: 0.78rem; font-weight: 600; }
+.mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.mgrid .wd { font-size: 0.6rem; color: var(--faint); padding-bottom: 2px; }
+.mgrid .day { position: relative; font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); padding: 4px 0 7px; border-radius: 6px; }
+.mgrid .day.res { background: var(--red-soft); color: var(--red); font-weight: 600; }
+.mgrid .day.ivd { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 600; }
+.mgrid .day.res.ivd { color: var(--ink); }
+.mgrid .day.today { background: var(--ink); color: var(--card); }
+.mgrid .day i { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); font-style: normal; font-size: 0.5rem; line-height: 1; }
+@media (max-width: 640px) { .types { grid-template-columns: 1fr; } }
+
 /* more */
 details.more { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 details.more summary { cursor: pointer; padding: 14px 22px; font-weight: 600; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; }
@@ -260,20 +287,16 @@ details.more[open] summary::after { content: "–"; }
       <div class="keys" id="keys"></div>
     </div>
 
-    <details class="more">
-      <summary id="t-more"></summary>
-      <div class="more-body">
-        <div>
-          <div class="label" id="t-chart" style="margin-bottom:8px"></div>
-          <div class="chart"><svg id="chart" viewBox="0 0 720 260" role="img"></svg></div>
-          <div class="scen" id="scen"></div>
-        </div>
-        <div>
-          <div class="label" id="t-y2title" style="margin-bottom:10px"></div>
-          <div class="y2" id="y2"></div>
-        </div>
-      </div>
-    </details>
+    <div class="card">
+      <div class="row-head"><h2 id="t-chart"></h2></div>
+      <div class="chart"><svg id="chart" viewBox="0 0 720 260" role="img"></svg></div>
+      <div class="scen" id="scen"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-head"><h2 id="t-y2title"></h2><span class="muted" style="font-size:0.78rem" id="t-y2note"></span></div>
+      <div class="y2" id="y2"></div>
+    </div>
   </div>
 
   <!-- APPLICATIONS -->
@@ -284,8 +307,19 @@ details.more[open] summary::after { content: "–"; }
     </div>
 
     <div class="card">
+      <div class="row-head"><h2 id="t-types"></h2></div>
+      <div class="types" id="types"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-head"><h2 id="t-axis"></h2></div>
       <div class="axis"><svg id="tl" viewBox="0 0 720 128" role="img"></svg></div>
       <div class="keys" id="tlkey"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-head"><h2 id="t-cal"></h2><span class="muted" style="font-size:0.78rem" id="t-calNote"></span></div>
+      <div class="cals" id="cals"></div>
     </div>
 
     <div class="card">
@@ -324,6 +358,9 @@ details.more[open] summary::after { content: "–"; }
       ivT: { likely: "interview expected", maybe: "interview possible", none: "no routine interview" }, ivGot: "interview received",
       st: { iv: "Interview", offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
       ivRow: "Interview", resRow: "Result", today: "Today",
+      lvl: { stretch: "stretch level", first: "First level", below: "below First" }, y2note: "40% of final degree",
+      types: "Interview types", axis: "Timeline", cal: "Calendar", calNote: "Blue outline = interview · red = result · tap a day for details",
+      typeD: { none: "No routine interview. Decision made on the application.", maybe: "Possible PI/faculty contact. No unified interview, and none ≠ rejection.", likely: "Expect an interview or shortlist stage." },
       list: "All applications", fAll: "All", fIv: "With interview", fNo: "No interview", fMk: "Marked",
       note: "Dates are educated guesses, not dates promised by the schools. Some PhD programmes only have PI/faculty contact, with no unified interview; not hearing by the estimated date does not mean a rejection. #8 Vanderbilt has already made an offer, so it is not listed. Ticks are saved in this browser."
     },
@@ -343,6 +380,9 @@ details.more[open] summary::after { content: "–"; }
       ivT: { likely: "预期有面试", maybe: "可能有面试", none: "无常规面试" }, ivGot: "已收到面试",
       st: { iv: "面试", offer: "录取", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
       ivRow: "面试", resRow: "结果", today: "今天",
+      lvl: { stretch: "进阶水平", first: "First 水平", below: "低于 First" }, y2note: "占最终学位 40%",
+      types: "面试类型", axis: "时间轴", cal: "日历", calNote: "蓝框 = 面试 · 红底 = 结果 · 鼠标悬停看详情",
+      typeD: { none: "明确没有常规 interview，通常直接根据申请材料作决定。", maybe: "可能有教授联系，但没有统一、强制的 interview；没收到不等于拒绝。", likely: "应当预期有 interview / shortlist 阶段。" },
       list: "全部申请", fAll: "全部", fIv: "有面试", fNo: "无面试", fMk: "已标记",
       note: "日期是 educated guess，不是学校承诺日期。部分 PhD 项目只有 PI/faculty contact，没有统一面试；没在估计日期前收到 interview 不等于拒绝。#8 Vanderbilt 已收到 offer，不放入等待列表。勾选内容保存在当前浏览器。"
     }
@@ -356,7 +396,7 @@ details.more[open] summary::after { content: "–"; }
 
   const txt = { "t-title": "title", "tab-grades": "tabGrades", "tab-apps": "tabApps", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
     "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-exams": "exams", "fill-floor": "fillMin", "fill-reach": "fillStretch", "t-build": "build",
-    "t-more": "more", "t-chart": "chart", "t-y2title": "y2title", "t-list": "list", "f-all": "fAll", "f-iv": "fIv", "f-no": "fNo", "f-mk": "fMk", "t-note": "note" };
+    "t-y2note": "y2note", "t-chart": "chart", "t-y2title": "y2title", "t-list": "list", "t-types": "types", "t-axis": "axis", "t-cal": "cal", "t-calNote": "calNote", "f-all": "fAll", "f-iv": "fIv", "f-no": "fNo", "f-mk": "fMk", "t-note": "note" };
   Object.keys(txt).forEach(id => set(id, T[txt[id]]));
 
   // tabs via hash
@@ -399,7 +439,7 @@ details.more[open] summary::after { content: "–"; }
   $("mods").innerHTML = mods.map((m, i) => m.exam === null
     ? `<div class="mrow project"><div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits}</div></div><label class="meta" for="cw-${i}">${T.projMark} <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label></div>`
     : `<div class="mrow" id="mod-${i}">
-        <div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? `<label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}">` : T.examOnly}</div></div>
+        <div><div class="nm">${m.name}<span class="lvl" id="lv-${i}"></span></div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? `<label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}">` : T.examOnly}</div></div>
         <div class="track"><input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}"><span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span></div>
         <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}">
         <div class="mm"><span id="mm-${i}"></span><small>${T.module}</small></div>
@@ -457,9 +497,11 @@ details.more[open] summary::after { content: "–"; }
       const tf = $("tf-" + i), ts = $("ts-" + i);
       tf.hidden = !(nF >= RMIN && nF <= RMAX); ts.hidden = !(nR >= RMIN && nR <= RMAX);
       tf.style.left = tickLeft(nF); ts.style.left = tickLeft(nR);
+      const lv = m.exam >= nR - 1e-9 ? "stretch" : m.exam >= nF - 1e-9 ? "first" : "below";
+      const le = $("lv-" + i); le.className = "lvl " + lv; le.textContent = T.lvl[lv];
     });
     const parts = [[T.y2short, 0.4 * y2avg, "--c0"]].concat(mods.map((m, k) => [m.name, 0.6 * m.credits * modMark(m) / Y3CR, "--c" + (k + 1)]));
-    $("stack").innerHTML = parts.map(([n, v, c]) => `<div style="width:${v}%;background:var(${c})" title="${n}: +${v.toFixed(2)}"></div>`).join("");
+    $("stack").innerHTML = parts.map(([n, v, c], k) => `<div class="${k === 0 || k >= 4 ? "lt" : ""}" style="width:${v}%;background:var(${c})" title="${n}: +${v.toFixed(2)}">${v >= 6 ? v.toFixed(1) : ""}</div>`).join("");
     $("gl-first").style.left = floor + "%"; $("gl-stretch").style.left = reach + "%";
     $("keys").innerHTML = parts.map(([n, v, c]) => `<span><i style="background:var(${c})"></i>${n} <b>+${v.toFixed(1)}</b></span>`).join("");
     const marks = [...new Set([Math.ceil(nF), 65, 70, 75, 80, 85, 90, 95, 100])].filter(x => x >= 0 && x <= 100 && degree(y3(x)) >= floor - 1e-9).sort((a, b) => a - b);
@@ -510,6 +552,10 @@ details.more[open] summary::after { content: "–"; }
     ["2027-04-06", "2027-02-10", "maybe", 17, "Rice", "PhD Mechanical Engineering"]
   ].map(([d, iv, it, no, u, pg]) => ({ date: toDate(d), iv: iv ? toDate(iv) : null, it, no, u, pg }));
   function toDate(d) { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd); }
+  const NOTES = {
+    zh: { 3: "不一定有。可能由感兴趣的 professor/PI 单独联系，没收到 interview 也不能直接判断结果。", 13: "大概率会有 faculty interview/contact，形式和日期取决于 research area；没有 interview 往往意味着没进最后 shortlist（非官方）。", 6: "不一定有，可能是 PI-led informal interview。", 1: "没有常规 interview，通常直接根据申请材料作决定。", 15: "大概率有。Cambridge 多数 departments 会面试正在考虑录取的申请人。", 12: "可能有，通常由 research group 或 potential supervisor 决定。", 5: "有。官方明确说 shortlisted applicants 在推荐 offer 前都会接受 interview。", 2: "通常没有常规 interview。", 7: "不一定有统一 interview，但 potential supervisor 可能安排 virtual interview。", 14: "不一定有，可能由 Ryan Halter 或其他 faculty 单独联系。", 11: "通常没有常规 interview，官方申请材料中没有列出 interview requirement。", 4: "shortlisted applicants 很可能会被面试。", 10: "有正式 interview stage。上一轮官方 virtual interview days 是 26–27 Feb 2026。", 9: "可能有 faculty contact/interview，但没有统一的 interview requirement 或固定日期。", 18: "应当预期有 shortlist/interview selection stage。", 17: "不一定有，可能由 potential advisor 联系。" },
+    en: { 3: "Not guaranteed. An interested PI may reach out; no interview does not decide the result.", 13: "Faculty contact likely for shortlisted applicants, timing by research area. No interview often means not shortlisted (unofficial).", 6: "Possible PI-led informal interview.", 1: "No routine interview; decided on the application.", 15: "Likely. Most Cambridge departments interview applicants under consideration.", 12: "Possible; up to the research group or potential supervisor.", 5: "Yes. All shortlisted applicants are interviewed before an offer.", 2: "Usually no routine interview.", 7: "No unified interview, but a potential supervisor may arrange a virtual one.", 14: "Not guaranteed; Ryan Halter or other faculty may reach out.", 11: "Usually no interview; none listed in the official requirements.", 4: "Shortlisted applicants are likely to be interviewed.", 10: "Formal interview stage. Last cycle's virtual interview days were 26–27 Feb 2026.", 9: "Possible faculty contact; no unified requirement or fixed date.", 18: "Expect a shortlist/interview selection stage.", 17: "Not guaranteed; a potential advisor may reach out." }
+  }[LANG];
 
   const SKEY = "beng-decisions-v1";
   let status = {};
@@ -549,7 +595,7 @@ details.more[open] summary::after { content: "–"; }
       const b = (k, dis) => { const on = k === "iv" ? got : st === k; return `<button type="button" data-i="${i}" data-s="${k}" class="${k}${on ? " on" : ""}" aria-pressed="${on}"${dis ? " disabled" : ""}>${T.st[k]}</button>`; };
       html += `<div class="arow ${st}">
         <div class="cal"><div class="m">${MON[m]}</div><div class="d">${a.date.getDate()}</div></div>
-        <div style="min-width:0"><div class="u">#${a.no} ${a.u} <small>${a.pg}</small></div><div class="iv">${ivl}</div></div>
+        <div style="min-width:0"><div class="u">#${a.no} ${a.u} <small>${a.pg}</small></div><div class="iv">${ivl}</div><div class="note2">${NOTES[a.no] || ""}</div></div>
         <div class="right"><span class="left ${st}">${st ? T.st[st] : T.inDays(n)}</span><div class="seg">${b("iv", a.it === "none")}${b("offer")}${b("waitlist")}${b("rejected")}</div></div>
       </div>`;
     });
@@ -574,6 +620,26 @@ details.more[open] summary::after { content: "–"; }
     Object.keys(gi).forEach(k => gi[k].forEach((a, j) => { const solid = ivGot(a) || a.it === "likely"; s += `<circle cx="${sx(new Date(+k))}" cy="${YI - j * 11}" r="4.5" fill="${solid ? "var(--accent)" : "var(--card)"}" stroke="var(--accent)" stroke-width="2"><title>${fmtShort(a.iv)} · ${a.u} ${a.pg}</title></circle>`; }));
     Object.keys(gr).forEach(k => gr[k].forEach((a, j) => { const d = new Date(+k), st = stOf(a); s += `<circle cx="${sx(d)}" cy="${YR - j * 11}" r="${nr && +d === +nr.date ? 6 : 4.5}" fill="${st ? STC[st] : daysTo(d) < 0 ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="1.5"><title>${fmtShort(d)} · ${a.u} ${a.pg}</title></circle>`; }));
     $("tl").innerHTML = s; $("tl").setAttribute("aria-label", T.tabApps);
+    // interview types
+    $("types").innerHTML = ["none", "maybe", "likely"].map(t => { const xs = APPS.filter(a => a.it === t);
+      return `<div class="type"><span class="ivtag ${t}">${T.ivT[t]}</span><div class="n">${xs.length}</div><div class="d">${T.typeD[t]}</div><div class="who">${xs.map(a => `#${a.no} ${a.u}`).join(" · ")}</div></div>`; }).join("");
+    // month calendars Jan–Apr 2027
+    const byDay = {}; const addDay = (d, kind, a) => { const k = +d; (byDay[k] = byDay[k] || { res: [], iv: [] })[kind].push(a); };
+    APPS.forEach(a => { addDay(a.date, "res", a); if (a.iv) addDay(a.iv, "iv", a); });
+    const WD = LANG === "zh" ? ["一","二","三","四","五","六","日"] : ["M","T","W","T","F","S","S"];
+    $("cals").innerHTML = [0, 1, 2, 3].map(mo => {
+      const first = new Date(2027, mo, 1), nd = new Date(2027, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+      let g = WD.map(w => `<div class="wd">${w}</div>`).join("") + "<div></div>".repeat(lead);
+      for (let d = 1; d <= nd; d++) {
+        const dt = new Date(2027, mo, d), e = byDay[+dt], isToday = +dt === +today;
+        const cls = ["day", e && e.res.length ? "res" : "", e && e.iv.length ? "ivd" : "", isToday ? "today" : ""].join(" ");
+        const tip = e ? [...e.iv.map(a => `${T.ivRow}: #${a.no} ${a.u} ${a.pg}`), ...e.res.map(a => `${T.resRow}: #${a.no} ${a.u} ${a.pg}`)].join("\n") : "";
+        const cnt = e ? e.res.length + e.iv.length : 0;
+        g += `<div class="${cls}"${tip ? ` title="${tip}"` : ""}>${d}${cnt > 1 ? `<i>×${cnt}</i>` : ""}</div>`;
+      }
+      return `<div class="mcal"><h3>${LANG === "zh" ? `2027年${mo + 1}月` : `${MON[mo]} 2027`}</h3><div class="mgrid">${g}</div></div>`;
+    }).join("");
+
     $("tlkey").innerHTML = `<span><span class="dot" style="background:var(--accent)"></span>${T.ivT.likely}</span><span><span class="dot" style="border:2px solid var(--accent);width:9px;height:9px"></span>${T.ivT.maybe}</span><span><span class="dot" style="background:var(--red)"></span>${T.resRow}</span>`;
     renderNext();
   }
