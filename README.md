@@ -4,4 +4,4 @@ Live: https://jiaxiwang05.github.io/degree-tracker/ (中英混合) · https://ji
 
 Edit `src/template.html`, then run `python3 build.py` to regenerate `index.html` and `en.html`.
 
-`admissions.html` redirects to the admissions timeline section on the main page (`index.html#admissions`).
+`admissions.html` redirects to the Applications tab (`index.html#admissions`).

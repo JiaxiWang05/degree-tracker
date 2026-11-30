@@ -9,382 +9,304 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap">
 <style>
-/* Layout: one calm column of cards. Scale bar verdict, two target gauges, exam grid, sensitivity chart, Year 2 bars. */
+/* Layout: two calm tabs (grades / applications), one column, thin rows instead of nested cards. */
 :root {
-  --bg: #f4f5f8;
+  --bg: #f5f6f8;
   --card: #ffffff;
   --ink: #18212f;
-  --muted: #677185;
-  --faint: #a3abba;
-  --line: #e3e6ec;
-  --track: #e9ecf1;
-  --accent: #23407a;
-  --accent-soft: #e6ecf7;
+  --muted: #6b7486;
+  --faint: #a8afbc;
+  --line: #e6e8ee;
+  --track: #eceef2;
+  --accent: #2b4c8c;
+  --accent-soft: #e9eef8;
   --first: #2f7d57;
-  --first-soft: #e3f1e9;
-  --stretch: #b57b1d;
-  --stretch-soft: #f8eedc;
-  --c0: #b8c0cf; --c1: #23407a; --c2: #3f6fb5; --c3: #5f9bd1; --c4: #7bb8b0; --c5: #a6cf8e;
-  --red: #c8372d; --red-soft: #fbe6e3;
+  --first-soft: #e5f2ea;
+  --stretch: #b07a1f;
+  --stretch-soft: #f8efde;
+  --red: #c8372d;
+  --red-soft: #fbe9e7;
+  --c0: #b8c0cf; --c1: #2b4c8c; --c2: #4b74b8; --c3: #6f9bd0; --c4: #86bdb4; --c5: #a9d08f;
   --f-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
-    --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
+    --bg: #101419; --card: #171c24; --ink: #e7eaf0; --muted: #98a1b0; --faint: #5c6573; --line: #252c37; --track: #232a35;
+    --accent: #9db6e6; --accent-soft: #1d2638; --first: #74c79b; --first-soft: #162820; --stretch: #e2b464; --stretch-soft: #2c2416;
+    --red: #f07b70; --red-soft: #33191a;
     --c0: #4a5364; --c1: #9db6e6; --c2: #6f93cf; --c3: #4f7fb8; --c4: #5aa79d; --c5: #86b96e;
-    --red: #f07b70; --red-soft: #3a1c1a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --red: #f07b70; --red-soft: #3a1c1a;
+  --bg: #101419; --card: #171c24; --ink: #e7eaf0; --muted: #98a1b0; --faint: #5c6573; --line: #252c37; --track: #232a35;
+  --accent: #9db6e6; --accent-soft: #1d2638; --first: #74c79b; --first-soft: #162820; --stretch: #e2b464; --stretch-soft: #2c2416;
+  --red: #f07b70; --red-soft: #33191a;
   --c0: #4a5364; --c1: #9db6e6; --c2: #6f93cf; --c3: #4f7fb8; --c4: #5aa79d; --c5: #86b96e;
-  --bg: #0f131a; --card: #171d27; --ink: #e6e9ef; --muted: #9aa3b3; --faint: #5d6676; --line: #262e3b; --track: #252d3a;
-  --accent: #9db6e6; --accent-soft: #1f2a3f; --first: #74c79b; --first-soft: #17291f; --stretch: #e2b464; --stretch-soft: #2e2516;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
-.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; min-width: 0; }
-h1 { font-size: 1.5rem; font-weight: 600; margin: 4px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
-h2 { font-size: 1rem; font-weight: 600; margin: 0; }
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.lang { font-size: 0.82rem; font-weight: 600; color: var(--accent); text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-.lang:hover { border-color: var(--accent); }
-.sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.sec .note { font-size: 0.8rem; color: var(--muted); }
-input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* hero */
-.hero { display: grid; gap: 22px; }
-.hero-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 24px; }
-.big { font-family: var(--f-mono); font-size: 3.2rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 8px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+.view { display: grid; gap: 16px; }
+.num, input[type=number] { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; min-width: 0; }
+h1 { font-size: 1.35rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+.row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=number] { font-size: 0.88rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); text-align: right; width: 64px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
 .pill.first { background: var(--first-soft); color: var(--first); }
 .pill.stretch { background: var(--stretch-soft); color: var(--stretch); }
 .pill.below { background: var(--accent-soft); color: var(--accent); }
-.scale { position: relative; padding-top: 30px; }
-.bar { position: relative; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.zone { position: absolute; top: 0; bottom: 0; }
-.zone.first { background: var(--first-soft); }
-.zone.stretch { background: var(--stretch-soft); }
-.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
-.marker { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--f-mono); font-size: 0.75rem; font-weight: 600; color: var(--accent); white-space: nowrap; transition: left .25s ease; }
-.marker::after { content: ""; display: block; width: 2px; height: 14px; background: var(--accent); margin: 2px auto 0; }
-.ticks { position: relative; height: 34px; margin-top: 6px; }
-.ticks span { position: absolute; transform: translateX(-50%); font-size: 0.72rem; color: var(--muted); text-align: center; white-space: nowrap; line-height: 1.25; }
-.ticks b { display: block; font-family: var(--f-mono); color: var(--ink); font-weight: 500; }
-.minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 16px; gap: 12px; }
-.minis div b { display: block; font-family: var(--f-mono); font-size: 1.1rem; font-weight: 600; margin-top: 2px; }
-
-/* gauges */
-.goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.goal { display: flex; gap: 20px; align-items: center; }
-.ring { width: 112px; height: 112px; flex: none; }
-.ring circle { fill: none; stroke-width: 10; }
-.ring .bg { stroke: var(--track); }
-.ring .fg { stroke-linecap: round; transition: stroke-dashoffset .3s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
-.ring text { font-family: var(--f-mono); font-weight: 600; font-size: 19px; fill: var(--ink); text-anchor: middle; }
-.goal.first .fg { stroke: var(--first); }
-.goal.stretch .fg { stroke: var(--stretch); }
-.goal h3 { margin: 0; font-size: 0.95rem; font-weight: 600; }
-.goal p { margin: 4px 0 10px; font-size: 0.8rem; color: var(--muted); }
-.tgt { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-.tgt input { width: 58px; font-family: var(--f-mono); font-size: 0.85rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); text-align: right; }
-
-/* exams */
-.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--muted); }
-.seg button { font-family: var(--f-sans); font-size: 0.78rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.seg button:hover { border-color: var(--accent); }
+.chipbtn { font-family: var(--f-sans); font-size: 0.76rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.chipbtn:hover { border-color: var(--accent); }
+.chipbtn.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
-.dot.first { background: var(--first); } .dot.stretch { background: var(--stretch); }
-.project { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: var(--bg); margin-bottom: 14px; }
-.project .name { font-weight: 600; }
-.meta { font-size: 0.76rem; color: var(--muted); }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.exam { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; display: grid; gap: 12px; min-width: 0; transition: border-color .2s; }
-.exam.done { border-color: var(--first); background: linear-gradient(var(--first-soft), var(--first-soft)) top / 100% 4px no-repeat, var(--card); }
-.ex-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.ex-top .name { font-weight: 600; line-height: 1.3; }
-.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); }
-.chk input { accent-color: var(--first); margin: 0; }
-.exam.done .chk { color: var(--first); border-color: var(--first); }
-.ex-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-.mark-in { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--f-mono); font-size: 1.9rem; font-weight: 600; }
-.mark-in input { font: inherit; width: 3.4ch; border: 0; border-bottom: 2px dashed var(--line); background: transparent; color: var(--ink); padding: 0; text-align: right; -moz-appearance: textfield; }
-.mark-in input::-webkit-inner-spin-button, .mark-in input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.mark-in input:hover { border-bottom-color: var(--accent); }
-.mark-in small { font-size: 1rem; color: var(--muted); }
-.mod-mark { text-align: right; font-size: 0.75rem; color: var(--muted); }
-.mod-mark b { display: block; font-family: var(--f-mono); font-size: 1rem; color: var(--ink); font-weight: 600; }
-.track { position: relative; padding-bottom: 10px; }
-.track input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
-.tick { position: absolute; bottom: 0; width: 2px; height: 8px; border-radius: 1px; transform: translateX(-1px); }
-.tick.first { background: var(--first); } .tick.stretch { background: var(--stretch); }
-.exam.done .tick { display: none; }
-.cw { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); padding: 8px 10px; border-radius: 8px; background: var(--bg); }
-.project .cw { background: var(--card); }
-.cw input, .project input { width: 70px; font-family: var(--f-mono); font-size: 0.85rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); text-align: right; }
 
-/* chart */
+/* header + tabs */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lang { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.lang:hover { color: var(--accent); }
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--track); border-radius: 12px; }
+.tabs a { flex: 1; text-align: center; padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; color: var(--muted); text-decoration: none; }
+.tabs a[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+/* summary */
+.sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 24px; align-items: center; }
+.big { font-family: var(--f-mono); font-size: 2.8rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; margin: 4px 0 8px; }
+.need2 { display: flex; gap: 18px; flex-wrap: wrap; }
+.need { display: flex; align-items: center; gap: 10px; }
+.ring { width: 64px; height: 64px; flex: none; }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .bg { stroke: var(--track); }
+.ring .fg { stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .3s; }
+.ring text { font-family: var(--f-mono); font-weight: 600; font-size: 17px; fill: var(--ink); text-anchor: middle; }
+.need .t { font-size: 0.74rem; color: var(--muted); line-height: 1.35; }
+.need .t input { width: 52px; margin-top: 4px; font-size: 0.8rem; padding: 2px 4px; }
+.scale { grid-column: 1 / -1; }
+.bar { position: relative; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; }
+.zone.first { background: var(--first-soft); } .zone.stretch { background: var(--stretch-soft); }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+.ticks { position: relative; height: 18px; margin-top: 6px; font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 0.8rem; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--line); }
+.facts b { font-family: var(--f-mono); color: var(--ink); font-weight: 600; margin-left: 6px; }
+
+/* module rows */
+.mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto 56px 24px; gap: 8px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.mrow:first-child { border-top: 0; padding-top: 0; }
+.mrow .nm { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
+.mrow .meta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+.mrow .meta input { width: 50px; font-size: 0.76rem; padding: 1px 4px; }
+.mrow .mm { text-align: right; font-family: var(--f-mono); font-weight: 600; line-height: 1.2; }
+.mrow .mm small { display: block; font-family: var(--f-sans); font-weight: 400; font-size: 0.64rem; color: var(--muted); }
+.mrow.done .nm::after { content: " ✓"; color: var(--first); }
+.track { position: relative; padding-bottom: 6px; }
+.track input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
+.tick { position: absolute; bottom: 0; width: 2px; height: 6px; border-radius: 1px; transform: translateX(-1px); }
+.tick.first { background: var(--first); } .tick.stretch { background: var(--stretch); }
+.mrow.done .tick { display: none; }
+.chk { width: 18px; height: 18px; accent-color: var(--first); margin: 0; justify-self: center; }
+.mrow.project { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* build-up */
+.stackwrap { position: relative; }
+.stack { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--track); }
+.stack div { height: 100%; transition: width .25s; }
+.gl { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed; }
+.gl.first { border-color: var(--first); } .gl.stretch { border-color: var(--stretch); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 0.76rem; color: var(--muted); }
+.keys span { display: inline-flex; align-items: center; gap: 6px; }
+.keys i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.keys b { font-family: var(--f-mono); color: var(--ink); font-weight: 600; }
+
+/* more */
+details.more { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+details.more summary { cursor: pointer; padding: 14px 22px; font-weight: 600; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+details.more[open] summary::after { content: "–"; }
+.more-body { padding: 0 22px 22px; display: grid; gap: 22px; }
 .chart { overflow-x: auto; }
 .chart svg { display: block; width: 100%; min-width: 380px; height: auto; }
 .chart text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.scen { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 18px; }
-.scen div { border-radius: 10px; padding: 8px 10px; background: var(--bg); text-align: center; }
-.scen div.first { background: var(--first-soft); }
-.scen div.stretch { background: var(--stretch-soft); }
-.scen small { display: block; font-size: 0.7rem; color: var(--muted); }
-.scen b { font-family: var(--f-mono); font-size: 0.95rem; font-weight: 600; }
-
-/* build-up */
-.stack-wrap { position: relative; padding-top: 22px; }
-.stack { display: flex; height: 44px; border-radius: 10px; overflow: hidden; background: var(--track); }
-.stack div { height: 100%; display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 0.78rem; font-weight: 600; color: #fff; transition: width .25s ease; min-width: 0; overflow: hidden; white-space: nowrap; }
-.stack div.light { color: var(--ink); }
-.goal-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed; }
-.goal-line span { position: absolute; top: 0; left: 4px; font-size: 0.7rem; font-weight: 600; font-family: var(--f-mono); white-space: nowrap; }
-.goal-line.first { border-color: var(--first); color: var(--first); }
-.goal-line.stretch { border-color: var(--stretch); color: var(--stretch); }
-.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 20px; margin-top: 16px; font-size: 0.8rem; }
-.keys div { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.keys i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-.keys .k { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
-.keys b { font-family: var(--f-mono); font-weight: 600; }
-
-/* exam ring */
-.ex-mid .left { display: flex; align-items: center; gap: 14px; }
-.mini { width: 54px; height: 54px; flex: none; }
-.mini circle { fill: none; stroke-width: 7; }
-.mini .bg { stroke: var(--track); }
-.mini .fg { stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .25s ease, stroke .25s; }
-.lvl { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-top: 4px; }
-.lvl.stretch { background: var(--stretch-soft); color: var(--stretch); }
-.lvl.first { background: var(--first-soft); color: var(--first); }
-.lvl.below { background: var(--accent-soft); color: var(--accent); }
-
-/* decision timeline */
-.nexts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.next { display: grid; gap: 10px; padding: 16px 18px; border-radius: 12px; background: var(--red-soft); min-width: 0; }
-.next.iv { background: var(--accent-soft); }
-.next .who { font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
-.next .when { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-.cd { display: flex; gap: 8px; }
-.cd div { text-align: center; min-width: 44px; }
-.cd b { display: block; font-family: var(--f-mono); font-size: 1.5rem; font-weight: 600; color: var(--red); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.next.iv .cd b { color: var(--accent); }
-.cd small { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.tl { overflow-x: auto; margin: 18px 0 4px; }
-.tl svg { display: block; width: 100%; min-width: 560px; height: auto; }
-.tl text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
-.tl .rowlbl { font-family: var(--f-sans); font-size: 11px; font-weight: 600; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
-.tile { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
-.tile.is-next { border-color: var(--red); box-shadow: 0 0 0 1px var(--red) inset; }
-.tile.past { opacity: .5; }
-.tile.offer { border-color: var(--first); background: var(--first-soft); }
-.tile.waitlist { border-color: var(--stretch); background: var(--stretch-soft); }
-.tile.rejected { opacity: .55; }
-.tile.rejected .u { text-decoration: line-through; }
-.cal { width: 48px; flex: none; border-radius: 8px; overflow: hidden; text-align: center; border: 1px solid var(--line); background: var(--card); }
-.cal .m { background: var(--red); color: #fff; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 0; }
-.cal .d { font-family: var(--f-mono); font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
-.tile .info { min-width: 0; flex: 1; }
-.tile .u { font-weight: 600; font-size: 0.88rem; }
-.tile .pg { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile .left { font-family: var(--f-mono); font-size: 0.74rem; color: var(--red); font-weight: 600; margin-top: 2px; }
-.tile .left.offer { color: var(--first); } .tile .left.waitlist { color: var(--stretch); } .tile .left.rejected { color: var(--muted); }
-.ivline { flex-basis: 100%; display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--muted); padding: 6px 8px; border-radius: 8px; background: var(--bg); }
-.ivline .chip { font-size: 0.68rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
-.chip.likely { background: var(--accent); color: var(--card); }
-.chip.maybe { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
-.chip.none { background: var(--track); color: var(--muted); }
-.ivline .ivd { font-family: var(--f-mono); color: var(--ink); }
-.ivline .ivleft { margin-left: auto; font-family: var(--f-mono); color: var(--accent); white-space: nowrap; }
-.ivline.got { background: var(--accent-soft); }
-.ivline.got .ivleft { font-family: var(--f-sans); font-weight: 600; }
-.acts { flex-basis: 100%; display: flex; gap: 6px; }
-.acts button { flex: 1; font-family: var(--f-sans); font-size: 0.7rem; font-weight: 600; padding: 4px 0; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap; }
-.acts button:hover { border-color: var(--accent); color: var(--ink); }
-.acts button:disabled { opacity: .35; cursor: default; }
-.acts button.on.iv { background: var(--accent); border-color: var(--accent); color: var(--card); }
-.acts button.on.offer { background: var(--first); border-color: var(--first); color: #fff; }
-.acts button.on.waitlist { background: var(--stretch); border-color: var(--stretch); color: #fff; }
-.acts button.on.rejected { background: var(--muted); border-color: var(--muted); color: var(--card); }
-.tally { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; font-size: 0.8rem; color: var(--muted); }
-.tally b { font-family: var(--f-mono); color: var(--ink); margin-left: 4px; }
-.tbar { flex-basis: 100%; display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--track); }
-.tbar i { height: 100%; transition: width .25s ease; }
-.tlkey { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.75rem; color: var(--muted); }
-.tlkey span { display: inline-flex; align-items: center; gap: 6px; }
-.ring-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 2px solid var(--accent); }
-@media (max-width: 720px) { .nexts { grid-template-columns: 1fr; } }
-
-/* admissions month timeline */
-.filters { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-.filters button { font-family: var(--f-sans); font-size: 0.76rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-.filters button.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
-.vt { position: relative; display: grid; gap: 18px; }
-.vt::before { content: ""; position: absolute; left: 75px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
-.vmonth { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 34px; }
-.vmonth h3 { margin: 6px 0 0; text-align: right; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); line-height: 1.4; }
-.vevents { display: grid; gap: 8px; min-width: 0; }
-.vev { --c: var(--faint); position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-width: 0; }
-.vev::before { content: ""; position: absolute; left: -27px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--card); }
-.vev.interview { --c: var(--accent); }
-.vev.offer { --c: var(--red); }
-.vev .vd { font-family: var(--f-mono); font-weight: 600; font-size: 0.82rem; }
-.vev .vt-t { font-weight: 600; font-size: 0.88rem; }
-.vev .vs { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-.vev .badge { flex: none; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; background: var(--c); color: var(--card); }
-.vev.none .badge { background: var(--track); color: var(--muted); }
-.vnote { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
-.vnote b { color: var(--ink); }
-@media (max-width: 600px) {
-  .vt::before { left: 6px; }
-  .vmonth { grid-template-columns: 1fr; gap: 6px; padding-left: 26px; }
-  .vmonth h3 { text-align: left; }
-  .vev::before { left: -25px; }
-}
-
-/* year 2 bars */
-.y2 { display: grid; gap: 10px; }
-.y2row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 0.85rem; }
-.y2row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.y2bar { height: 10px; border-radius: 999px; background: var(--track); position: relative; }
-.y2bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); opacity: .85; }
-.y2bar i.hi { background: var(--first); opacity: 1; }
+.scen { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin-top: 12px; }
+.scen div { border-radius: 8px; padding: 6px 8px; background: var(--bg); text-align: center; font-size: 0.7rem; color: var(--muted); }
+.scen div.first { background: var(--first-soft); } .scen div.stretch { background: var(--stretch-soft); }
+.scen b { display: block; font-family: var(--f-mono); font-size: 0.9rem; color: var(--ink); }
+.y2 { display: grid; gap: 8px; }
+.y2row { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 0.82rem; }
+.y2row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.y2bar { height: 6px; border-radius: 999px; background: var(--track); position: relative; }
+.y2bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
 .y2row .v { text-align: right; font-family: var(--f-mono); font-weight: 600; }
-.y2avg { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; font-weight: 600; }
 
-.foot { color: var(--muted); font-size: 0.75rem; max-width: 80ch; margin: 4px 0 0; }
+/* applications */
+.cds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cdbox { border-radius: 12px; padding: 14px 16px; background: var(--red-soft); min-width: 0; }
+.cdbox.iv { background: var(--accent-soft); }
+.cdbox .who { font-weight: 600; font-size: 0.88rem; line-height: 1.4; margin-top: 4px; }
+.cd { display: flex; gap: 12px; margin-top: 8px; }
+.cd div { text-align: center; }
+.cd b { display: block; font-family: var(--f-mono); font-size: 1.35rem; font-weight: 600; line-height: 1.1; color: var(--red); }
+.cdbox.iv .cd b { color: var(--accent); }
+.cd small { font-size: 0.62rem; color: var(--muted); }
+.tally { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+.tally b { font-family: var(--f-mono); color: var(--ink); margin-left: 3px; }
+.tbar { flex-basis: 100%; display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: var(--track); margin-bottom: 4px; }
+.tbar i { height: 100%; }
+.axis { overflow-x: auto; }
+.axis svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.axis text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.mon { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); padding: 18px 0 6px; }
+.mon:first-child { padding-top: 0; }
+.arow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.arow.offer { box-shadow: inset 3px 0 0 var(--first); padding-left: 10px; }
+.arow.waitlist { box-shadow: inset 3px 0 0 var(--stretch); padding-left: 10px; }
+.arow.rejected { opacity: .5; }
+.arow.rejected .u { text-decoration: line-through; }
+.cal { width: 44px; border-radius: 7px; overflow: hidden; text-align: center; border: 1px solid var(--line); background: var(--card); }
+.cal .m { background: var(--red); color: #fff; font-size: 0.58rem; font-weight: 700; padding: 1px 0; }
+.cal .d { font-family: var(--f-mono); font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+.arow .u { font-weight: 600; font-size: 0.88rem; }
+.arow .u small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.arow .iv { font-size: 0.74rem; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+.ivtag { font-size: 0.66rem; font-weight: 600; padding: 0 6px; border-radius: 999px; }
+.ivtag.likely { background: var(--accent); color: var(--card); }
+.ivtag.maybe { color: var(--accent); border: 1px solid var(--accent); }
+.ivtag.none { background: var(--track); color: var(--muted); }
+.ivtag.got { background: var(--first); color: #fff; }
+.arow .right { display: grid; gap: 6px; justify-items: end; }
+.arow .left { font-family: var(--f-mono); font-size: 0.76rem; font-weight: 600; color: var(--red); }
+.arow .left.offer { color: var(--first); } .arow .left.waitlist { color: var(--stretch); } .arow .left.rejected { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font-family: var(--f-sans); font-size: 0.68rem; font-weight: 600; padding: 3px 8px; border: 0; border-left: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.seg button:first-child { border-left: 0; }
+.seg button:disabled { opacity: .3; cursor: default; }
+.seg button.on.iv { background: var(--accent); color: var(--card); }
+.seg button.on.offer { background: var(--first); color: #fff; }
+.seg button.on.waitlist { background: var(--stretch); color: #fff; }
+.seg button.on.rejected { background: var(--muted); color: var(--card); }
+.note { font-size: 0.76rem; color: var(--muted); line-height: 1.55; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
-@media (max-width: 720px) {
-  .goals, .grid { grid-template-columns: 1fr; }
-  .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .big { font-size: 2.6rem; }
-  .y2row { grid-template-columns: minmax(0, 1fr) 90px 44px; }
-  .ring { width: 92px; height: 92px; }
+@media (max-width: 640px) {
+  .sum { grid-template-columns: 1fr; }
+  .big { font-size: 2.3rem; }
+  .mrow { grid-template-columns: minmax(0, 1fr) auto 52px 24px; }
+  .mrow .track { grid-column: 1 / -1; grid-row: 2; }
+  .mrow.project { grid-template-columns: minmax(0, 1fr) auto; }
+  .cds { grid-template-columns: 1fr; }
+  .arow { grid-template-columns: 44px minmax(0, 1fr); }
+  .arow .right { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .y2row { grid-template-columns: minmax(0, 1fr) 80px 32px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
 <div class="wrap">
-  <div class="head">
-    <div>
-      <div class="label">BEng Electronic Engineering · 2026–27</div>
-      <h1 id="t-title"></h1>
-    </div>
+  <div class="top">
+    <h1 id="t-title"></h1>
     <a class="lang" href="en.html">English</a>
   </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#grades" id="tab-grades"></a>
+    <a href="#apps" id="tab-apps"></a>
+  </nav>
 
-  <div class="card hero" aria-live="polite">
-    <div class="hero-top">
+  <!-- GRADES -->
+  <div class="view" id="v-grades">
+    <div class="card sum" aria-live="polite">
       <div>
         <div class="label" id="t-projected"></div>
         <div class="big" id="v-degree">–</div>
+        <span class="pill" id="v-status"></span>
       </div>
-      <span class="pill" id="v-status"></span>
-    </div>
-    <div class="scale">
-      <div class="marker" id="v-marker"></div>
-      <div class="bar"><div class="zone first" id="z-first"></div><div class="zone stretch" id="z-stretch"></div><div class="fill" id="v-fill"></div></div>
-      <div class="ticks" id="v-ticks"></div>
-    </div>
-    <div class="minis">
-      <div><span class="label" id="t-y2"></span><b id="v-y2">–</b></div>
-      <div><span class="label" id="t-y3"></span><b id="v-y3">–</b></div>
-      <div><span class="label" id="t-max"></span><b id="v-max">–</b></div>
-      <div><span class="label" id="t-conf"></span><b id="v-conf">–</b></div>
-    </div>
-  </div>
-
-  <div class="goals">
-    <div class="card goal first">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="48"/><circle class="fg" id="ring-first" cx="60" cy="60" r="48"/><text x="60" y="67" id="ring-first-t">–</text></svg>
-      <div>
-        <h3 id="t-forFirst"></h3>
-        <p id="sub-first"></p>
-        <label class="tgt" for="floor"><span id="t-target1"></span> <input id="floor" type="number" min="40" max="100" step="0.5" value="70">%</label>
+      <div class="need2">
+        <div class="need">
+          <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="bg" cx="40" cy="40" r="32"/><circle class="fg" id="ring-first" cx="40" cy="40" r="32" style="stroke:var(--first)"/><text x="40" y="46" id="ring-first-t">–</text></svg>
+          <label class="t" for="floor"><span id="t-forFirst"></span><br><input id="floor" type="number" min="40" max="100" step="0.5" value="70"> %</label>
+        </div>
+        <div class="need">
+          <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="bg" cx="40" cy="40" r="32"/><circle class="fg" id="ring-stretch" cx="40" cy="40" r="32" style="stroke:var(--stretch)"/><text x="40" y="46" id="ring-stretch-t">–</text></svg>
+          <label class="t" for="reach"><span id="t-forStretch"></span><br><input id="reach" type="number" min="40" max="100" step="0.5" value="80"> %</label>
+        </div>
+      </div>
+      <div class="scale">
+        <div class="bar"><div class="zone first" id="z-first"></div><div class="zone stretch" id="z-stretch"></div><div class="fill" id="v-fill"></div></div>
+        <div class="ticks" id="v-ticks"></div>
+      </div>
+      <div class="facts">
+        <span><span id="t-y2"></span><b id="v-y2">–</b></span>
+        <span><span id="t-y3"></span><b id="v-y3">–</b></span>
+        <span><span id="t-max"></span><b id="v-max">–</b></span>
+        <span><span id="t-conf"></span><b id="v-conf">–</b></span>
       </div>
     </div>
-    <div class="card goal stretch">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="48"/><circle class="fg" id="ring-stretch" cx="60" cy="60" r="48"/><text x="60" y="67" id="ring-stretch-t">–</text></svg>
-      <div>
-        <h3 id="t-forStretch"></h3>
-        <p id="sub-stretch"></p>
-        <label class="tgt" for="reach"><span id="t-target2"></span> <input id="reach" type="number" min="40" max="100" step="0.5" value="80">%</label>
+
+    <div class="card">
+      <div class="row-head">
+        <h2 id="t-exams"></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="chipbtn" type="button" id="fill-floor"></button>
+          <button class="chipbtn" type="button" id="fill-reach"></button>
+        </div>
       </div>
+      <div id="mods"></div>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="sec"><h2 id="t-build"></h2><span class="note" id="t-buildNote"></span></div>
-    <div class="stack-wrap">
-      <div class="stack" id="stack"></div>
-      <div class="goal-line first" id="gl-first"><span></span></div>
-      <div class="goal-line stretch" id="gl-stretch"><span></span></div>
+    <div class="card">
+      <div class="row-head"><h2 id="t-build"></h2></div>
+      <div class="stackwrap"><div class="stack" id="stack"></div><div class="gl first" id="gl-first"></div><div class="gl stretch" id="gl-stretch"></div></div>
+      <div class="keys" id="keys"></div>
     </div>
-    <div class="keys" id="keys"></div>
-  </div>
 
-  <div class="card">
-    <div class="sec">
-      <h2 id="t-exams"></h2>
-      <div class="seg"><span id="t-apply"></span>
-        <button type="button" id="fill-floor"><span class="dot first"></span><span id="t-applyMin"></span></button>
-        <button type="button" id="fill-reach"><span class="dot stretch"></span><span id="t-applyStretch"></span></button>
+    <details class="more">
+      <summary id="t-more"></summary>
+      <div class="more-body">
+        <div>
+          <div class="label" id="t-chart" style="margin-bottom:8px"></div>
+          <div class="chart"><svg id="chart" viewBox="0 0 720 260" role="img"></svg></div>
+          <div class="scen" id="scen"></div>
+        </div>
+        <div>
+          <div class="label" id="t-y2title" style="margin-bottom:10px"></div>
+          <div class="y2" id="y2"></div>
+        </div>
       </div>
-    </div>
-    <div class="project">
-      <div><div class="name">Engineering Project</div><div class="meta" id="proj-meta"></div></div>
-      <label class="cw" for="cw-0"><span id="t-projMark"></span><span><input id="cw-0" type="number" min="0" max="100" step="0.5"> %</span></label>
-    </div>
-    <div class="grid" id="mods"></div>
+    </details>
   </div>
 
-  <div class="card">
-    <div class="sec"><h2 id="t-chart"></h2><span class="note" id="t-chartNote"></span></div>
-    <div class="chart"><svg id="chart" viewBox="0 0 720 280" role="img"></svg></div>
-    <div class="legend">
-      <span><span class="dot first"></span><span id="lg-first"></span></span>
-      <span><span class="dot stretch"></span><span id="lg-stretch"></span></span>
+  <!-- APPLICATIONS -->
+  <div class="view" id="v-apps" hidden>
+    <div class="card">
+      <div class="cds"><div class="cdbox iv" id="next-iv"></div><div class="cdbox" id="next"></div></div>
+      <div class="tally" id="tally"></div>
     </div>
-    <div class="scen" id="scen"></div>
-  </div>
 
-  <div class="card">
-    <div class="sec"><h2 id="t-tl"></h2><span class="note" id="t-tlNote"></span></div>
-    <div class="nexts"><div class="next iv" id="next-iv"></div><div class="next" id="next"></div></div>
-    <div class="tl"><svg id="tl" viewBox="0 0 720 150" role="img"></svg></div>
-    <div class="tlkey" id="tlkey"></div>
-    <div class="tally" id="tally"></div>
-    <div class="tiles" id="tiles"></div>
-  </div>
+    <div class="card">
+      <div class="axis"><svg id="tl" viewBox="0 0 720 128" role="img"></svg></div>
+      <div class="keys" id="tlkey"></div>
+    </div>
 
-  <div class="card" id="admissions">
-    <div class="sec"><h2 id="t-adm"></h2>
-      <div class="filters" id="filters">
-        <button type="button" class="active" data-f="all" id="f-all"></button>
-        <button type="button" data-f="interview" id="f-iv"></button>
-        <button type="button" data-f="offer" id="f-of"></button>
-        <button type="button" data-f="none" id="f-no"></button>
+    <div class="card">
+      <div class="row-head">
+        <h2 id="t-list"></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="filters">
+          <button class="chipbtn active" type="button" data-f="all" id="f-all"></button>
+          <button class="chipbtn" type="button" data-f="iv" id="f-iv"></button>
+          <button class="chipbtn" type="button" data-f="none" id="f-no"></button>
+          <button class="chipbtn" type="button" data-f="marked" id="f-mk"></button>
+        </div>
       </div>
+      <div id="alist"></div>
+      <p class="note" id="t-note"></p>
     </div>
-    <div class="vt" id="vt"></div>
-    <div class="vnote" id="vnote"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec"><h2 id="t-y2title"></h2><span class="note" id="t-y2note"></span></div>
-    <div class="y2" id="y2"></div>
   </div>
 </div>
 
@@ -393,51 +315,67 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   const LANG = "zh";
   const I18N = {
     en: {
-      title: "Degree Forecast", projected: "Projected degree average",
-      stStretch: "Stretch target met", stFirst: d => `First secured · ${d} pts to stretch`, stBelow: d => `${d} pts below First`,
-      y2: "Year 2 avg", y3: "Year 3 avg", max: "Max attainable", conf: "Exams confirmed",
-      forFirst: "Exam mark for a First", forStretch: "Exam mark for stretch target",
-      need: n => `Needed in each of ${n} remaining exam${n > 1 ? "s" : ""}`, secured: "Already secured", unreachable: "No longer attainable", allDone: "All exams confirmed",
-      target: "Target", exams: "Year 3 modules", apply: "Set all exams to", applyMin: "First minimum", applyStretch: "Stretch target",
-      projMeta: "ENGI3262 · 40 credits · confirmed", projMark: "Mark", credits: "credits", examOnly: "100% exam", split: "20% coursework · 80% exam",
-      module: "Module", cw: "Coursework", confirmed: "Confirmed",
-      chart: "How exam marks move your degree", chartNote: "Same mark in every unconfirmed exam", xlab: "Exam mark (%)", you: "You",
-      lgFirst: "First (70%)", lgStretch: "Stretch target", exam: "exam", degree: "degree",
-      build: "Where your degree average comes from", buildNote: "Points each part adds", y2short: "Year 2 (40%)", lvlStretch: "Stretch level", lvlFirst: "First level", lvlBelow: "Below First pace",
-      tl: "Interviews and decisions", tlNote: "Educated-guess dates", nextLbl: "Next result", nextIv: "Next expected interview", ivRow: "Interview", resRow: "Result", ivT: { likely: "Interview expected", maybe: "Interview possible", none: "No routine interview" }, ivGot: "Interview received ✓", ivBtn: "Interview", noIv: "No more expected interviews", days: "days", hrs: "hrs", min: "min", sec: "sec", inDays: n => n === 0 ? "Today" : n > 0 ? `in ${n} days` : `${-n} days ago`, allHeard: "No results still pending", today: "Today", st: { offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
-      adm: "2027 admissions timeline", fAll: "All", fIv: "Interviews", fOf: "Offers", fNo: "No interview", bIv: "INTERVIEW", bOf: "OFFER", bNo: "NO INTERVIEW",
-      admNote: "<b>Note:</b> dates are educated guesses, not dates promised by the schools. Some PhD programmes only have PI/faculty contact, with no unified interview. Not hearing about an interview by the estimated date does not mean a rejection. #8 Vanderbilt has already made an offer, so it is not on the waiting timeline.",
-      y2title: "Year 2 record", y2note: "40% of final degree", avg: "Average",
-      zone2: "2:1", zoneFirst: "First", zoneStretch: "Stretch",
-      method: "Credit-weighted module marks; Year 2 and Year 3 combined 40:60 with no intermediate rounding. Coursework is 20% of the module mark for ENGI3391 and ENGI3451. Durham classification boundaries and rounding rules are not applied. Entries are saved in this browser only."
+      title: "Degree & Applications", tabGrades: "Grades", tabApps: "Applications",
+      projected: "Projected degree average",
+      stStretch: "Stretch target met", stFirst: d => `First · ${d} pts to stretch`, stBelow: d => `${d} pts below First`,
+      y2: "Year 2", y3: "Year 3", max: "Max", conf: "Confirmed",
+      forFirst: "Exam mark for First", forStretch: "Exam mark for stretch",
+      exams: "Year 3 modules", fillMin: "Set to First minimum", fillStretch: "Set to stretch",
+      credits: "cr", examOnly: "100% exam", cw: "Coursework", module: "module", projMark: "Project mark",
+      build: "Where your average comes from", y2short: "Year 2",
+      more: "More: chart, scenarios, Year 2", chart: "Degree vs exam mark (unconfirmed exams equal)", xlab: "Exam mark (%)", you: "You", exam: "exam",
+      y2title: "Year 2 results",
+      nextIv: "Next possible interview", nextRes: "Next result", noIv: "No interviews pending", allHeard: "No results pending",
+      days: "d", hrs: "h", min: "m", sec: "s", inDays: n => n === 0 ? "today" : n > 0 ? `${n} days` : `${-n} days ago`,
+      ivT: { likely: "interview expected", maybe: "interview possible", none: "no routine interview" }, ivGot: "interview received",
+      st: { iv: "Interview", offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
+      ivRow: "Interview", resRow: "Result", today: "Today",
+      list: "All applications", fAll: "All", fIv: "With interview", fNo: "No interview", fMk: "Marked",
+      note: "Dates are educated guesses, not dates promised by the schools. Some PhD programmes only have PI/faculty contact, with no unified interview; not hearing by the estimated date does not mean a rejection. #8 Vanderbilt has already made an offer, so it is not listed. Ticks are saved in this browser."
     },
     zh: {
-      title: "学位成绩预测 Degree Forecast", projected: "预计学位均分 Projected",
-      stStretch: "达到进阶目标 Stretch", stFirst: d => `已达 First · 距进阶目标 ${d} 分`, stBelow: d => `距 First 还差 ${d} 分`,
-      y2: "Year 2 均分", y3: "Year 3 均分", max: "最高可达", conf: "已确认考试",
-      forFirst: "达到 First 所需考试分", forStretch: "达到进阶目标所需考试分",
-      need: n => `剩余 ${n} 门考试每门需要`, secured: "已锁定", unreachable: "已无法达到", allDone: "所有考试已确认",
-      target: "目标", exams: "大三模块 Year 3", apply: "一键设为", applyMin: "First 最低分", applyStretch: "进阶目标分",
-      projMeta: "ENGI3262 · 40 学分 · 已确认", projMark: "分数", credits: "学分", examOnly: "100% 考试", split: "20% 作业 · 80% 考试",
-      module: "模块分", cw: "作业 Coursework", confirmed: "已确认",
-      chart: "考试分数对学位均分的影响", chartNote: "所有未确认考试取相同分数", xlab: "考试分数 Exam mark (%)", you: "当前",
-      lgFirst: "First (70%)", lgStretch: "进阶目标 Stretch", exam: "考试", degree: "学位",
-      build: "学位均分构成", buildNote: "各部分贡献的分数", y2short: "Year 2 (40%)", lvlStretch: "进阶水平", lvlFirst: "First 水平", lvlBelow: "低于 First 节奏",
-      tl: "面试与录取时间线", tlNote: "预计日期", nextLbl: "下一个录取结果", nextIv: "下一个可能的面试", ivRow: "面试", resRow: "结果", ivT: { likely: "预期有面试", maybe: "可能有面试", none: "无常规面试" }, ivGot: "已收到面试 ✓", ivBtn: "面试", noIv: "没有待定的面试", days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`, allHeard: "没有待出的结果", today: "今天", st: { offer: "录取 Offer", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
-      adm: "2027 录取时间线 Admissions", fAll: "全部", fIv: "面试 Interviews", fOf: "录取 Offers", fNo: "无面试", bIv: "面试", bOf: "OFFER", bNo: "无面试",
-      admNote: "<b>注意：</b>日期是 educated guess，不是学校承诺日期。部分 PhD 项目只有 PI/faculty contact，没有统一面试。没有在估计日期前收到 interview，不等于拒绝。#8 Vanderbilt 已收到 offer，因此不放入等待 timeline。",
-      y2title: "大二成绩 Year 2", y2note: "占最终学位 40%", avg: "均分 Average",
-      zone2: "2:1", zoneFirst: "First", zoneStretch: "进阶",
-      method: "模块分按学分加权，Year 2 与 Year 3 按 40:60 合并，中间不四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。未应用 Durham 官方分级边界与 rounding 规则。输入内容仅保存在当前浏览器。"
+      title: "学位与申请", tabGrades: "成绩", tabApps: "申请",
+      projected: "预计学位均分",
+      stStretch: "已达进阶目标", stFirst: d => `已达 First · 距进阶 ${d} 分`, stBelow: d => `距 First 差 ${d} 分`,
+      y2: "Year 2", y3: "Year 3", max: "最高可达", conf: "已确认",
+      forFirst: "First 需考", forStretch: "进阶需考",
+      exams: "大三模块", fillMin: "全设为 First 最低", fillStretch: "全设为进阶",
+      credits: "学分", examOnly: "100% 考试", cw: "作业", module: "模块分", projMark: "项目分",
+      build: "均分构成", y2short: "Year 2",
+      more: "更多：图表 · 情景 · 大二成绩", chart: "学位均分 vs 考试分（未确认考试同分）", xlab: "考试分 (%)", you: "当前", exam: "考试",
+      y2title: "大二成绩",
+      nextIv: "下一个可能面试", nextRes: "下一个结果", noIv: "没有待定面试", allHeard: "没有待出结果",
+      days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `${n} 天` : `${-n} 天前`,
+      ivT: { likely: "预期有面试", maybe: "可能有面试", none: "无常规面试" }, ivGot: "已收到面试",
+      st: { iv: "面试", offer: "录取", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
+      ivRow: "面试", resRow: "结果", today: "今天",
+      list: "全部申请", fAll: "全部", fIv: "有面试", fNo: "无面试", fMk: "已标记",
+      note: "日期是 educated guess，不是学校承诺日期。部分 PhD 项目只有 PI/faculty contact，没有统一面试；没在估计日期前收到 interview 不等于拒绝。#8 Vanderbilt 已收到 offer，不放入等待列表。勾选内容保存在当前浏览器。"
     }
   };
   const T = I18N[LANG];
   document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+  const $ = id => document.getElementById(id);
+  const set = (id, t) => { $(id).textContent = t; };
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const fmt = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–") + "%";
 
-  const Y2 = [
-    ["Electronics 2", 20, 64], ["Electrical Engineering 2", 20, 76], ["Engineering Design 2", 20, 81],
-    ["Engineering Mathematics 2", 20, 83], ["Solid Mechanics and Structures 2", 20, 69], ["Thermodynamics and Fluid Mechanics 2", 20, 64]
-  ];
+  const txt = { "t-title": "title", "tab-grades": "tabGrades", "tab-apps": "tabApps", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
+    "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-exams": "exams", "fill-floor": "fillMin", "fill-reach": "fillStretch", "t-build": "build",
+    "t-more": "more", "t-chart": "chart", "t-y2title": "y2title", "t-list": "list", "f-all": "fAll", "f-iv": "fIv", "f-no": "fNo", "f-mk": "fMk", "t-note": "note" };
+  Object.keys(txt).forEach(id => set(id, T[txt[id]]));
+
+  // tabs via hash
+  function route() {
+    const apps = location.hash === "#apps" || location.hash === "#admissions";
+    $("v-grades").hidden = apps; $("v-apps").hidden = !apps;
+    $("tab-grades").removeAttribute("aria-current"); $("tab-apps").removeAttribute("aria-current");
+    $(apps ? "tab-apps" : "tab-grades").setAttribute("aria-current", "page");
+  }
+  window.addEventListener("hashchange", route); route();
+
+  // ================= GRADES =================
+  const Y2 = [["Electronics 2", 64], ["Electrical Engineering 2", 76], ["Engineering Design 2", 81], ["Engineering Mathematics 2", 83], ["Solid Mechanics and Structures 2", 69], ["Thermodynamics and Fluid Mechanics 2", 64]];
   const DEFAULT = [
     { id: "ENGI3262", name: "Engineering Project", credits: 40, cwW: 1, cw: 76.5, exam: null, done: true },
     { id: "ENGI3371", name: "Electrical Engineering", credits: 20, cwW: 0, cw: null, exam: 90, done: false },
@@ -446,274 +384,137 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
     { id: "ENGI3491", name: "Digital Electronics and DSP", credits: 20, cwW: 0, cw: null, exam: 90, done: false }
   ];
   const KEY = "beng-tracker-v1";
-  let mods = JSON.parse(JSON.stringify(DEFAULT));
-  let floor = 70, reach = 80;
+  let mods = JSON.parse(JSON.stringify(DEFAULT)), floor = 70, reach = 80;
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (s && Array.isArray(s.mods) && s.mods.length === DEFAULT.length) {
-      mods = DEFAULT.map((d, i) => Object.assign({}, d, pick(s.mods[i], ["cw", "exam", "done"])));
+      mods = DEFAULT.map((d, i) => { const o = Object.assign({}, d); ["cw", "exam", "done"].forEach(k => { if (s.mods[i] && s.mods[i][k] !== undefined) o[k] = s.mods[i][k]; }); return o; });
       if (typeof s.floor === "number") floor = s.floor;
       if (typeof s.reach === "number") reach = s.reach;
     }
   } catch (e) {}
-  function pick(o, ks) { const r = {}; ks.forEach(k => { if (o && k in o && o[k] !== undefined) r[k] = o[k]; }); return r; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ mods, floor, reach })); } catch (e) {} }
-
-  const $ = id => document.getElementById(id);
-  const set = (id, t) => { $(id).textContent = t; };
-  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  const fmt = (x, d = 2) => (isFinite(x) ? x.toFixed(d) : "–") + "%";
-  const y2avg = Y2.reduce((a, m) => a + m[1] * m[2], 0) / Y2.reduce((a, m) => a + m[1], 0);
-  const Y3CR = 120;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mods, floor, reach })); } catch (e) {} };
+  const y2avg = Y2.reduce((a, m) => a + m[1], 0) / Y2.length, Y3CR = 120;
   const modMark = (m, ov) => m.exam === null ? m.cw : m.cwW * (m.cw || 0) + (1 - m.cwW) * (ov == null ? m.exam : ov);
   const y3 = ov => mods.reduce((a, m) => a + m.credits * modMark(m, (ov != null && m.exam !== null && !m.done) ? ov : null), 0) / Y3CR;
-  const degree = y3v => 0.4 * y2avg + 0.6 * y3v;
-  function linear() {
-    let fixed = 0, coef = 0;
-    mods.forEach(m => {
-      if (m.exam === null || m.done) fixed += m.credits * modMark(m);
-      else { fixed += m.credits * m.cwW * (m.cw || 0); coef += m.credits * (1 - m.cwW); }
-    });
-    return { fixed, coef };
-  }
-  function needFor(goal) { const { fixed, coef } = linear(); return coef > 0 ? (((goal - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN; }
+  const degree = v => 0.4 * y2avg + 0.6 * v;
+  function linear() { let fixed = 0, coef = 0; mods.forEach(m => { if (m.exam === null || m.done) fixed += m.credits * modMark(m); else { fixed += m.credits * m.cwW * (m.cw || 0); coef += m.credits * (1 - m.cwW); } }); return { fixed, coef }; }
+  const needFor = g => { const { fixed, coef } = linear(); return coef > 0 ? (((g - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN; };
 
-  // static text
-  const txt = { "t-title": "title", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
-    "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-target1": "target", "t-target2": "target", "t-exams": "exams",
-    "t-apply": "apply", "t-applyMin": "applyMin", "t-applyStretch": "applyStretch", "proj-meta": "projMeta", "t-projMark": "projMark",
-    "t-chart": "chart", "t-adm": "adm", "f-all": "fAll", "f-iv": "fIv", "f-of": "fOf", "f-no": "fNo", "t-tl": "tl", "t-tlNote": "tlNote", "t-build": "build", "t-buildNote": "buildNote", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
-  Object.keys(txt).forEach(id => set(id, T[txt[id]]));
-  $("chart").setAttribute("aria-label", T.chart);
-
-  // year 2 bars
-  const y2max = 100;
-  $("y2").innerHTML = Y2.map(m => `<div class="y2row"><span class="nm" title="${m[0]}">${m[0]}</span><div class="y2bar"><i class="${m[2] >= 70 ? "hi" : ""}" style="width:${m[2] / y2max * 100}%"></i></div><span class="v">${m[2]}</span></div>`).join("")
-    + `<div class="y2avg"><span>${T.avg}</span><span class="num">${fmt(y2avg)}</span></div>`;
-
-  // project
-  const pIn = $("cw-0");
-  pIn.value = mods[0].cw;
-  pIn.addEventListener("input", () => { const v = parseFloat(pIn.value); if (!isNaN(v)) { mods[0].cw = clamp(v, 0, 100); update(); } });
-
-  // exam cards
   const RMIN = 50, RMAX = 100;
+  $("mods").innerHTML = mods.map((m, i) => m.exam === null
+    ? `<div class="mrow project"><div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits}</div></div><label class="meta" for="cw-${i}">${T.projMark} <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label></div>`
+    : `<div class="mrow" id="mod-${i}">
+        <div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? `<label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}">` : T.examOnly}</div></div>
+        <div class="track"><input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}"><span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span></div>
+        <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}">
+        <div class="mm"><span id="mm-${i}"></span><small>${T.module}</small></div>
+        <input class="chk" id="d-${i}" type="checkbox"${m.done ? " checked" : ""} aria-label="${m.name} ${T.conf}" title="${T.conf}">
+      </div>`).join("");
   mods.forEach((m, i) => {
+    const c = $("cw-" + i);
+    if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
     if (m.exam === null) return;
-    const el = document.createElement("div");
-    el.className = "exam"; el.id = "mod-" + i;
-    el.innerHTML = `
-      <div class="ex-top">
-        <div><div class="name">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? T.split : T.examOnly}</div></div>
-        <label class="chk" for="d-${i}"><input id="d-${i}" type="checkbox"${m.done ? " checked" : ""}>${T.confirmed}</label>
-      </div>
-      <div class="ex-mid">
-        <div class="left">
-          <svg class="mini" viewBox="0 0 60 60" aria-hidden="true"><circle class="bg" cx="30" cy="30" r="24"/><circle class="fg" id="mr-${i}" cx="30" cy="30" r="24"/></svg>
-          <div><label class="mark-in" for="e-${i}"><input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}"><small>%</small></label><br><span class="lvl" id="lv-${i}"></span></div>
-        </div>
-        <div class="mod-mark">${T.module}<b id="mm-${i}"></b></div>
-      </div>
-      <div class="track">
-        <input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}">
-        <span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span>
-      </div>
-      ${m.cwW ? `<label class="cw" for="cw-${i}"><span>${T.cw}</span><span><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"> %</span></label>` : ""}`;
-    $("mods").appendChild(el);
-    const r = $("r-" + i), e = $("e-" + i), c = $("cw-" + i), d = $("d-" + i);
+    const r = $("r-" + i), e = $("e-" + i), d = $("d-" + i);
     r.addEventListener("input", () => { m.exam = +r.value; e.value = r.value; update(); });
     e.addEventListener("input", () => { const v = parseFloat(e.value); if (!isNaN(v)) { m.exam = clamp(v, 0, 100); r.value = m.exam; update(); } });
-    if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
     d.addEventListener("change", () => { m.done = d.checked; update(); });
   });
   const tickLeft = x => { const p = clamp((x - RMIN) / (RMAX - RMIN), 0, 1); return `calc(${p * 100}% + ${8 - p * 16}px)`; };
-
-  // targets
   $("floor").value = floor; $("reach").value = reach;
   $("floor").addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { floor = v; update(); } });
   $("reach").addEventListener("input", e => { const v = parseFloat(e.target.value); if (!isNaN(v)) { reach = v; update(); } });
-  function fill(goal) {
-    const x = needFor(goal); if (!isFinite(x)) return;
-    const v = clamp(Math.ceil(x), 0, 100);
-    mods.forEach((m, i) => { if (m.exam === null || m.done) return; m.exam = v; $("r-" + i).value = v; $("e-" + i).value = v; });
-    update();
-  }
+  const fill = g => { const x = needFor(g); if (!isFinite(x)) return; const v = clamp(Math.ceil(x), 0, 100); mods.forEach((m, i) => { if (m.exam === null || m.done) return; m.exam = v; $("r-" + i).value = v; $("e-" + i).value = v; }); update(); };
   $("fill-floor").addEventListener("click", () => fill(floor));
   $("fill-reach").addEventListener("click", () => fill(reach));
+  $("y2").innerHTML = Y2.map(([n, v]) => `<div class="y2row"><span class="n" title="${n}">${n}</span><div class="y2bar"><i style="width:${v}%"></i></div><span class="v">${v}</span></div>`).join("")
+    + `<div class="y2row" style="border-top:1px solid var(--line);padding-top:8px;font-weight:600"><span>${T.y2}</span><span></span><span class="v">${y2avg.toFixed(1)}</span></div>`;
 
-  // scale bar
-  const S0 = 60, S1 = 90;
-  const sp = x => clamp((x - S0) / (S1 - S0), 0, 1) * 100;
-
-  const CIRC = 2 * Math.PI * 48;
+  const S0 = 60, S1 = 90, sp = x => clamp((x - S0) / (S1 - S0), 0, 1) * 100;
+  const RC = 2 * Math.PI * 32;
   function ring(id, x, remaining) {
-    const fg = $(id), t = $(id + "-t");
-    fg.setAttribute("stroke-dasharray", CIRC.toFixed(1));
-    let label, frac;
-    if (remaining === 0) { label = "✓"; frac = 1; }
-    else if (x > 100) { label = ">100"; frac = 1; }
-    else if (x <= 0) { label = "✓"; frac = 1; }
-    else { label = x.toFixed(1); frac = x / 100; }
-    fg.setAttribute("stroke-dashoffset", (CIRC * (1 - frac)).toFixed(1));
-    t.textContent = label;
-  }
-  function needSub(x, remaining) {
-    if (remaining === 0) return T.allDone;
-    if (x > 100) return T.unreachable;
-    if (x <= 0) return T.secured;
-    return T.need(remaining);
+    const fg = $(id); fg.setAttribute("stroke-dasharray", RC.toFixed(1));
+    const ok = remaining === 0 || x <= 0, over = x > 100;
+    fg.setAttribute("stroke-dashoffset", (RC * (1 - (ok || over ? 1 : x / 100))).toFixed(1));
+    $(id + "-t").textContent = ok ? "✓" : over ? ">100" : x.toFixed(1);
   }
 
   function update() {
     save();
-    const y3v = y3(), deg = degree(y3v);
-    const { fixed, coef } = linear();
+    const y3v = y3(), deg = degree(y3v), { fixed, coef } = linear();
     const nF = needFor(floor), nR = needFor(reach);
-    const exams = mods.filter(m => m.exam !== null);
-    const remaining = exams.filter(m => !m.done).length;
-
+    const exams = mods.filter(m => m.exam !== null), remaining = exams.filter(m => !m.done).length;
     set("v-degree", fmt(deg));
     const st = $("v-status");
     if (deg >= reach - 1e-9) { st.className = "pill stretch"; st.textContent = T.stStretch; }
     else if (deg >= floor - 1e-9) { st.className = "pill first"; st.textContent = T.stFirst((reach - deg).toFixed(2)); }
     else { st.className = "pill below"; st.textContent = T.stBelow((floor - deg).toFixed(2)); }
-
+    ring("ring-first", nF, remaining); ring("ring-stretch", nR, remaining);
     $("z-first").style.left = sp(floor) + "%"; $("z-first").style.width = (sp(reach) - sp(floor)) + "%";
     $("z-stretch").style.left = sp(reach) + "%"; $("z-stretch").style.width = (100 - sp(reach)) + "%";
     $("v-fill").style.width = sp(deg) + "%";
-    const mk = $("v-marker"); mk.style.left = sp(deg) + "%"; mk.textContent = `${T.you} ${deg.toFixed(1)}`;
-    $("v-ticks").innerHTML = [[S0, ""], [floor, T.zoneFirst], [reach, T.zoneStretch], [S1, ""]]
-      .map(([x, n]) => `<span style="left:${sp(x)}%;${x === S0 ? "transform:none;text-align:left" : x === S1 ? "transform:translateX(-100%);text-align:right" : ""}"><b>${x}</b>${n}</span>`).join("");
-
-    set("v-y2", fmt(y2avg)); set("v-y3", fmt(y3v));
-    set("v-max", fmt(degree((fixed + coef * 100) / Y3CR)));
-    set("v-conf", `${exams.length - remaining} / ${exams.length}`);
-
-    ring("ring-first", nF, remaining); set("sub-first", needSub(nF, remaining));
-    ring("ring-stretch", nR, remaining); set("sub-stretch", needSub(nR, remaining));
-    set("lg-first", `${T.lgFirst.replace("70", floor)}`);
-
+    $("v-ticks").innerHTML = [S0, floor, reach, S1].map(x => `<span style="left:${sp(x)}%;${x === S0 ? "transform:none" : x === S1 ? "transform:translateX(-100%)" : ""}">${x}</span>`).join("");
+    set("v-y2", fmt(y2avg)); set("v-y3", fmt(y3v)); set("v-max", fmt(degree((fixed + coef * 100) / Y3CR)));
+    set("v-conf", `${exams.length - remaining}/${exams.length}`);
     mods.forEach((m, i) => {
       if (m.exam === null) return;
       $("mod-" + i).classList.toggle("done", m.done);
-      set("mm-" + i, fmt(modMark(m), 1));
-      const lvl = m.exam >= nR - 1e-9 ? "stretch" : m.exam >= nF - 1e-9 ? "first" : "below";
-      const mr = $("mr-" + i), MC = 2 * Math.PI * 24;
-      mr.setAttribute("stroke-dasharray", MC.toFixed(1));
-      mr.setAttribute("stroke-dashoffset", (MC * (1 - clamp(m.exam, 0, 100) / 100)).toFixed(1));
-      mr.style.stroke = m.done ? "var(--first)" : lvl === "below" ? "var(--accent)" : `var(--${lvl})`;
-      const lv = $("lv-" + i);
-      lv.hidden = m.done; lv.className = "lvl " + lvl;
-      lv.textContent = lvl === "stretch" ? T.lvlStretch : lvl === "first" ? T.lvlFirst : T.lvlBelow;
+      set("mm-" + i, modMark(m).toFixed(1));
       const tf = $("tf-" + i), ts = $("ts-" + i);
       tf.hidden = !(nF >= RMIN && nF <= RMAX); ts.hidden = !(nR >= RMIN && nR <= RMAX);
       tf.style.left = tickLeft(nF); ts.style.left = tickLeft(nR);
-      tf.title = `${T.forFirst}: ${nF.toFixed(1)}`; ts.title = `${T.forStretch}: ${nR.toFixed(1)}`;
     });
-
-    // scenarios (only outcomes at or above the First target)
-    const marks = [...new Set([Math.ceil(nF), 65, 70, 75, 80, 85, 90, 95, 100])]
-      .filter(x => x >= 0 && x <= 100 && degree(y3(x)) >= floor - 1e-9).sort((a, b) => a - b);
-    $("scen").innerHTML = remaining === 0 ? "" : marks.map(x => {
-      const g = degree(y3(x)); const cls = g >= reach - 1e-9 ? "stretch" : "first";
-      return `<div class="${cls}"><small>${T.exam} ${x}%</small><b>${g.toFixed(1)}</b><small>${T.degree}</small></div>`;
-    }).join("");
-
-    // build-up
-    const SMAX = 100;
-    const parts = [[T.y2short, 0.4 * y2avg, "--c0", true]].concat(mods.map((m, k) => [m.name, 0.6 * m.credits * modMark(m) / Y3CR, "--c" + (k + 1), k >= 3]));
-    $("stack").innerHTML = parts.map(([n, v, c, light]) => `<div class="${light ? "light" : ""}" style="width:${v / SMAX * 100}%;background:var(${c})" title="${n}: ${v.toFixed(2)}">${v >= 6 ? v.toFixed(1) : ""}</div>`).join("");
-    [["gl-first", floor], ["gl-stretch", reach]].forEach(([id, g]) => { const el = $(id); el.style.left = (g / SMAX * 100) + "%"; el.firstChild.textContent = g; });
-    $("keys").innerHTML = parts.map(([n, v, c]) => `<div><i style="background:var(${c})"></i><span class="k">${n}</span><b>+${v.toFixed(2)}</b></div>`).join("")
-      + `<div><i style="background:var(--ink)"></i><span class="k">${T.projected}</span><b>${deg.toFixed(2)}</b></div>`;
-
+    const parts = [[T.y2short, 0.4 * y2avg, "--c0"]].concat(mods.map((m, k) => [m.name, 0.6 * m.credits * modMark(m) / Y3CR, "--c" + (k + 1)]));
+    $("stack").innerHTML = parts.map(([n, v, c]) => `<div style="width:${v}%;background:var(${c})" title="${n}: +${v.toFixed(2)}"></div>`).join("");
+    $("gl-first").style.left = floor + "%"; $("gl-stretch").style.left = reach + "%";
+    $("keys").innerHTML = parts.map(([n, v, c]) => `<span><i style="background:var(${c})"></i>${n} <b>+${v.toFixed(1)}</b></span>`).join("");
+    const marks = [...new Set([Math.ceil(nF), 65, 70, 75, 80, 85, 90, 95, 100])].filter(x => x >= 0 && x <= 100 && degree(y3(x)) >= floor - 1e-9).sort((a, b) => a - b);
+    $("scen").innerHTML = remaining === 0 ? "" : marks.map(x => { const g = degree(y3(x)); return `<div class="${g >= reach - 1e-9 ? "stretch" : "first"}">${T.exam} ${x}<b>${g.toFixed(1)}</b></div>`; }).join("");
     drawChart(deg, nF, nR, coef, fixed, remaining);
   }
 
   function drawChart(deg, nF, nR, coef, fixed, remaining) {
-    const svg = $("chart");
-    const W = 720, H = 280, L = 44, R = 16, Tp = 14, B = 40;
+    const W = 720, H = 260, L = 40, R = 14, Tp = 12, B = 36;
     const x0 = isFinite(nF) && nF > 0 && nF < 100 ? Math.floor(nF) : 50, x1 = 100;
     const degAt = x => degree((fixed + coef * x) / Y3CR);
-    const yMin = Math.floor(floor) - 1;
-    let yMax = Math.ceil(Math.max(degAt(x1), reach, deg)) + 1;
-    const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R);
-    const sy = y => Tp + (yMax - y) / (yMax - yMin) * (H - Tp - B);
-    let s = "";
-    s += `<rect x="${L}" y="${sy(yMax)}" width="${W - L - R}" height="${sy(reach) - sy(yMax)}" fill="var(--stretch-soft)"/>`;
-    s += `<rect x="${L}" y="${sy(reach)}" width="${W - L - R}" height="${sy(floor) - sy(reach)}" fill="var(--first-soft)"/>`;
+    const yMin = Math.floor(floor) - 1, yMax = Math.ceil(Math.max(degAt(x1), reach, deg)) + 1;
+    const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => Tp + (yMax - y) / (yMax - yMin) * (H - Tp - B);
+    let s = `<rect x="${L}" y="${sy(yMax)}" width="${W - L - R}" height="${sy(reach) - sy(yMax)}" fill="var(--stretch-soft)"/><rect x="${L}" y="${sy(reach)}" width="${W - L - R}" height="${sy(floor) - sy(reach)}" fill="var(--first-soft)"/>`;
     const step = (yMax - yMin) > 12 ? 4 : 2;
-    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) {
-      s += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/>`;
-      s += `<text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
-    }
+    for (let y = Math.ceil(yMin / step) * step; y <= yMax; y += step) s += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--line)"/><text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${y}</text>`;
     for (let x = Math.ceil(x0 / 5) * 5; x <= x1; x += 5) s += `<text x="${sx(x)}" y="${H - B + 18}" text-anchor="middle">${x}</text>`;
-    s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${T.xlab}</text>`;
-    [[floor, "var(--first)"], [reach, "var(--stretch)"]].forEach(([g, c]) => {
-      s += `<line x1="${L}" x2="${W - R}" y1="${sy(g)}" y2="${sy(g)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-    });
+    s += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">${T.xlab}</text>`;
     if (remaining > 0) {
-      s += `<path d="M${sx(x0)},${sy(degAt(x0))} L${sx(x1)},${sy(degAt(x1))}" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-      [[nF, floor, "var(--first)"], [nR, reach, "var(--stretch)"]].forEach(([x, g, c]) => {
-        if (!(x >= x0 && x <= x1)) return;
-        s += `<line x1="${sx(x)}" x2="${sx(x)}" y1="${sy(g)}" y2="${H - B}" stroke="${c}" stroke-dasharray="2 3"/>`;
-        s += `<circle cx="${sx(x)}" cy="${sy(g)}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;
-        s += `<text x="${sx(x) + 8}" y="${sy(g) + 16}" style="fill:${c};font-weight:600">${x.toFixed(1)}</text>`;
-      });
+      s += `<line x1="${sx(x0)}" y1="${sy(degAt(x0))}" x2="${sx(x1)}" y2="${sy(degAt(x1))}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;
+      [[nF, floor, "var(--first)"], [nR, reach, "var(--stretch)"]].forEach(([x, g, c]) => { if (x >= x0 && x <= x1) s += `<circle cx="${sx(x)}" cy="${sy(g)}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/><text x="${sx(x) + 8}" y="${sy(g) + 15}" style="fill:${c};font-weight:600">${x.toFixed(1)}</text>`; });
       const eq = coef > 0 ? (((deg - 0.4 * y2avg) / 0.6) * Y3CR - fixed) / coef : NaN;
-      if (eq >= x0 && eq <= x1) {
-        s += `<circle cx="${sx(eq)}" cy="${sy(deg)}" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/>`;
-        s += `<text x="${sx(eq) - 12}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:600">${T.you} ${deg.toFixed(2)}</text>`;
-      }
-    } else {
-      s += `<line x1="${L}" x2="${W - R}" y1="${sy(deg)}" y2="${sy(deg)}" stroke="var(--accent)" stroke-width="3"/>`;
+      if (eq >= x0 && eq <= x1) s += `<circle cx="${sx(eq)}" cy="${sy(deg)}" r="6.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/><text x="${sx(eq) - 10}" y="${sy(deg) - 10}" text-anchor="end" style="fill:var(--accent);font-weight:600">${T.you} ${deg.toFixed(2)}</text>`;
     }
-    svg.innerHTML = s;
+    $("chart").innerHTML = s;
+    $("chart").setAttribute("aria-label", T.chart);
   }
-
   update();
 
-  // ---------- admissions month timeline ----------
-  const ADM = [
-    ["DEC 2026","none","#1 Harvard CSE SM","No routine admissions interview expected",""],["DEC 2026","none","#2 Stanford EE MS","No routine admissions interview expected",""],["DEC 2026","none","#11 Johns Hopkins Robotics MSE","No routine admissions interview expected",""],
-    ["JAN 2027","interview","#3 MIT EECS PhD","Possible PI/faculty contact, not universal","15 Jan"],["JAN 2027","interview","#13 Berkeley EECS PhD","Likely faculty contact for shortlisted applicants","20 Jan"],["JAN 2027","interview","#4 Cambridge MLMI MPhil","Shortlist interview estimate","20 Jan"],["JAN 2027","interview","#6 Rice CS PhD","Possible PI-led informal interview","25 Jan"],["JAN 2027","interview","#7 Cornell Robotics PhD","Possible PI/lab interview","25 Jan"],["JAN 2027","interview","#12 Oxford Engineering DPhil","Possible supervisor or research-group interview","25 Jan"],["JAN 2027","interview","#15 Cambridge Engineering PhD","Likely supervisor/department interview","25 Jan"],
-    ["FEB 2027","offer","#3 MIT EECS PhD","Estimated first offer","2 Feb"],["FEB 2027","interview","#5 Cambridge EEE MPhil","Shortlist interview estimate","5 Feb"],["FEB 2027","interview","#9 Georgia Tech–Emory BME PhD","Possible faculty/committee contact","5 Feb"],["FEB 2027","offer","#13 Berkeley EECS PhD","Estimated first offer","7 Feb"],["FEB 2027","interview","#14 Dartmouth Engineering PhD","Possible PI contact; no universal interview","10 Feb"],["FEB 2027","interview","#17 Rice Mechanical Engineering PhD","Possible advisor interview","10 Feb"],["FEB 2027","offer","#6 Rice CS PhD","Estimated first offer","13 Feb"],["FEB 2027","offer","#1 Harvard CSE SM","Estimated first offer","15 Feb"],["FEB 2027","offer","#15 Cambridge Engineering PhD","Estimated first offer","19 Feb"],["FEB 2027","offer","#12 Oxford Engineering DPhil","Estimated first offer","24 Feb"],["FEB 2027","offer","#5 Cambridge EEE MPhil","Estimated first offer","25 Feb"],["FEB 2027","interview","#10 MIT Brain & Cognitive Sciences PhD","Formal interview-stage estimate","25–27 Feb"],["FEB 2027","interview","#18 Oxford AIMS CDT","Shortlist/interview estimate","25 Feb"],["FEB 2027","offer","#2 Stanford EE MS","Estimated first offer","26 Feb"],["FEB 2027","offer","#7 Cornell Robotics PhD","Estimated first offer","26 Feb"],["FEB 2027","offer","#14 Dartmouth Engineering PhD","Estimated first offer","27 Feb"],
-    ["MAR 2027","offer","#11 Johns Hopkins Robotics MSE","Estimated first offer","1 Mar"],["MAR 2027","offer","#4 Cambridge MLMI MPhil","Estimated first offer","2 Mar"],["MAR 2027","offer","#9 Georgia Tech–Emory BME PhD","Estimated first offer","8 Mar"],["MAR 2027","offer","#10 MIT Brain & Cognitive Sciences PhD","Estimated first offer","8 Mar"],["MAR 2027","offer","#18 Oxford AIMS CDT","Estimated first offer","15 Mar"],
-    ["APR 2027","offer","#17 Rice Mechanical Engineering PhD","Estimated first offer","6 Apr"]
-  ];
-  const BADGE = { interview: T.bIv, offer: T.bOf, none: T.bNo };
-  $("vt").innerHTML = [...new Set(ADM.map(x => x[0]))].map(m => `<section class="vmonth"><h3>${m.replace(" ", "<br>")}</h3><div class="vevents">${
-    ADM.filter(x => x[0] === m).map(([, k, t, sub, d]) => `<article class="vev ${k}" data-k="${k}"><div>${d ? `<div class="vd">${d}</div>` : ""}<div class="vt-t">${t}</div><div class="vs">${sub}</div></div><span class="badge">${BADGE[k]}</span></article>`).join("")
-  }</div></section>`).join("");
-  $("vnote").innerHTML = T.admNote;
-  $("filters").addEventListener("click", e => {
-    const b = e.target.closest("button[data-f]"); if (!b) return;
-    document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
-    const f = b.dataset.f;
-    document.querySelectorAll("#vt .vev").forEach(ev => { ev.hidden = f !== "all" && ev.dataset.k !== f; });
-    document.querySelectorAll("#vt .vmonth").forEach(m => { m.hidden = !m.querySelector(".vev:not([hidden])"); });
-  });
-
-  // ---------- decision timeline ----------
-  // [offer date, interview date or "", interview type, university, programme]
+  // ================= APPLICATIONS =================
+  // [result date, interview date or "", interview type, #, university, programme]
   const APPS = [
-    ["2027-02-02", "2027-01-15", "maybe",  "MIT", "PhD EECS"],
-    ["2027-02-07", "2027-01-20", "maybe",  "UC Berkeley", "PhD EECS"],
-    ["2027-02-13", "2027-01-25", "maybe",  "Rice", "PhD Computer Science"],
-    ["2027-02-15", "",           "none",   "Harvard", "SM Computational Science & Engineering"],
-    ["2027-02-19", "2027-01-25", "likely", "Cambridge", "PhD Engineering"],
-    ["2027-02-24", "2027-01-25", "maybe",  "Oxford", "DPhil Engineering Science"],
-    ["2027-02-25", "2027-02-05", "likely", "Cambridge", "MPhil Electrical & Electronic Engineering"],
-    ["2027-02-26", "",           "none",   "Stanford", "MS Electrical Engineering"],
-    ["2027-02-26", "2027-01-25", "maybe",  "Cornell", "PhD Robotics"],
-    ["2027-02-27", "2027-02-10", "maybe",  "Dartmouth", "PhD Engineering / Robotics"],
-    ["2027-03-01", "",           "none",   "Johns Hopkins", "Robotics MSE"],
-    ["2027-03-02", "2027-01-20", "likely", "Cambridge", "MPhil Machine Learning & Machine Intelligence"],
-    ["2027-03-08", "2027-02-25", "likely", "MIT", "PhD Brain & Cognitive Sciences"],
-    ["2027-03-08", "2027-02-05", "maybe",  "Georgia Tech–Emory", "PhD Biomedical Engineering"],
-    ["2027-03-15", "2027-02-25", "likely", "Oxford", "AIMS EPSRC CDT"],
-    ["2027-04-06", "2027-02-10", "maybe",  "Rice", "PhD Mechanical Engineering"]
-  ].map(([d, iv, it, u, pg]) => ({ date: toDate(d), iv: iv ? toDate(iv) : null, it, u, pg }));
+    ["2027-02-02", "2027-01-15", "maybe", 3, "MIT", "PhD EECS"],
+    ["2027-02-07", "2027-01-20", "maybe", 13, "UC Berkeley", "PhD EECS"],
+    ["2027-02-13", "2027-01-25", "maybe", 6, "Rice", "PhD Computer Science"],
+    ["2027-02-15", "", "none", 1, "Harvard", "SM Computational Science & Engineering"],
+    ["2027-02-19", "2027-01-25", "likely", 15, "Cambridge", "PhD Engineering"],
+    ["2027-02-24", "2027-01-25", "maybe", 12, "Oxford", "DPhil Engineering Science"],
+    ["2027-02-25", "2027-02-05", "likely", 5, "Cambridge", "MPhil Electrical & Electronic Engineering"],
+    ["2027-02-26", "", "none", 2, "Stanford", "MS Electrical Engineering"],
+    ["2027-02-26", "2027-01-25", "maybe", 7, "Cornell", "PhD Robotics"],
+    ["2027-02-27", "2027-02-10", "maybe", 14, "Dartmouth", "PhD Engineering / Robotics"],
+    ["2027-03-01", "", "none", 11, "Johns Hopkins", "Robotics MSE"],
+    ["2027-03-02", "2027-01-20", "likely", 4, "Cambridge", "MPhil Machine Learning & Machine Intelligence"],
+    ["2027-03-08", "2027-02-25", "likely", 10, "MIT", "PhD Brain & Cognitive Sciences"],
+    ["2027-03-08", "2027-02-05", "maybe", 9, "Georgia Tech–Emory", "PhD Biomedical Engineering"],
+    ["2027-03-15", "2027-02-25", "likely", 18, "Oxford", "AIMS EPSRC CDT"],
+    ["2027-04-06", "2027-02-10", "maybe", 17, "Rice", "PhD Mechanical Engineering"]
+  ].map(([d, iv, it, no, u, pg]) => ({ date: toDate(d), iv: iv ? toDate(iv) : null, it, no, u, pg }));
   function toDate(d) { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd); }
 
   const SKEY = "beng-decisions-v1";
@@ -724,91 +525,79 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   const ivGot = a => !!status[keyOf(a) + "|iv"];
   const saveSt = () => { try { localStorage.setItem(SKEY, JSON.stringify(status)); } catch (e) {} };
   const STC = { offer: "var(--first)", waitlist: "var(--stretch)", rejected: "var(--faint)" };
-  $("tiles").addEventListener("click", e => {
-    const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return;
-    const a = APPS[+b.dataset.i], k = keyOf(a);
-    if (b.dataset.s === "iv") { if (status[k + "|iv"]) delete status[k + "|iv"]; else status[k + "|iv"] = 1; }
-    else if (status[k] === b.dataset.s) delete status[k]; else status[k] = b.dataset.s;
-    saveSt(); renderTimeline();
-  });
-
-  const MON = LANG === "zh" ? ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"] : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const DAY = 864e5;
-  const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const daysTo = d => Math.round((d - midnight(new Date())) / DAY);
-  const fmtDate = d => LANG === "zh" ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
-  const fmtShort = d => LANG === "zh" ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth()]}`;
+  const MON = LANG === "zh" ? ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"] : ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const DAY = 864e5, midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), daysTo = d => Math.round((d - midnight(new Date())) / DAY);
+  const fmtShort = d => LANG === "zh" ? `${d.getMonth() + 1}月${d.getDate()}日` : `${d.getDate()} ${MON[d.getMonth()].charAt(0)}${MON[d.getMonth()].slice(1).toLowerCase()}`;
   const pad = n => String(n).padStart(2, "0");
   const cdHTML = ms => { ms = Math.max(0, ms); return `<div class="cd"><div><b>${Math.floor(ms / DAY)}</b><small>${T.days}</small></div><div><b>${pad(Math.floor(ms % DAY / 36e5))}</b><small>${T.hrs}</small></div><div><b>${pad(Math.floor(ms % 36e5 / 6e4))}</b><small>${T.min}</small></div><div><b>${pad(Math.floor(ms % 6e4 / 1e3))}</b><small>${T.sec}</small></div></div>`; };
   const nextResult = () => APPS.filter(a => daysTo(a.date) >= 0 && !stOf(a)).sort((x, y) => x.date - y.date)[0];
   const nextIv = () => APPS.filter(a => a.iv && daysTo(a.iv) >= 0 && !ivGot(a) && !stOf(a)).sort((x, y) => x.iv - y.iv)[0];
+  let filter = "all";
 
   function renderNext() {
-    const nr = nextResult(), ni = nextIv();
-    const blk = (el, a, dateOf, lbl, emptyTxt, sub) => {
-      if (!a) { $(el).innerHTML = `<div class="label">${lbl}</div><div class="who">${emptyTxt}</div>`; return; }
-      const d = dateOf(a);
-      const same = APPS.filter(x => dateOf(x) && +dateOf(x) === +d && !stOf(x) && (el === "next" || !ivGot(x)));
-      $(el).innerHTML = `<div><div class="label">${lbl}</div><div class="who">${same.map(x => x.u + " · " + x.pg + (sub ? ` <span class="chip ${x.it}" style="font-size:0.64rem;padding:1px 6px;border-radius:999px">${T.ivT[x.it]}</span>` : "")).join("<br>")}</div><div class="when">${fmtDate(d)}</div></div>${cdHTML(d - new Date())}`;
-    };
-    blk("next-iv", ni, a => a.iv, T.nextIv, T.noIv, true);
-    blk("next", nr, a => a.date, T.nextLbl, T.allHeard, false);
+    [["next-iv", nextIv(), a => a.iv, T.nextIv, T.noIv, true], ["next", nextResult(), a => a.date, T.nextRes, T.allHeard, false]].forEach(([el, a, f, lbl, empty, isIv]) => {
+      if (!a) { $(el).innerHTML = `<div class="label">${lbl}</div><div class="who">${empty}</div>`; return; }
+      const d = f(a), same = APPS.filter(x => f(x) && +f(x) === +d && !stOf(x) && (!isIv || !ivGot(x)));
+      $(el).innerHTML = `<div class="label">${lbl} · ${fmtShort(d)}</div><div class="who">${same.map(x => `${x.u} <span class="muted" style="font-weight:400">${x.pg}</span>`).join("<br>")}</div>${cdHTML(d - new Date())}`;
+    });
   }
 
-  function renderTimeline() {
-    const nr = nextResult();
-    // tiles
-    $("tiles").innerHTML = APPS.map((a, i) => {
-      const n = daysTo(a.date), st = stOf(a), got = ivGot(a);
-      const cls = st || (n < 0 ? "past" : (nr && +a.date === +nr.date ? "is-next" : ""));
-      const btn = (k, lab, dis) => `<button type="button" data-i="${i}" data-s="${k}" class="${k}${(k === "iv" ? got : st === k) ? " on" : ""}" aria-pressed="${k === "iv" ? got : st === k}"${dis ? " disabled" : ""}>${lab}</button>`;
-      const ivl = a.it === "none"
-        ? `<div class="ivline"><span class="chip none">${T.ivT.none}</span></div>`
-        : `<div class="ivline${got ? " got" : ""}"><span class="chip ${a.it}">${T.ivT[a.it]}</span><span class="ivd">~${fmtShort(a.iv)}</span><span class="ivleft">${got ? T.ivGot : T.inDays(daysTo(a.iv))}</span></div>`;
-      return `<div class="tile ${cls}"><div class="cal"><div class="m">${MON[a.date.getMonth()]}</div><div class="d">${a.date.getDate()}</div></div>
-        <div class="info"><div class="u">${a.u}</div><div class="pg" title="${a.pg}">${a.pg}</div><div class="left ${st}">${st ? T.st[st] : T.inDays(n)}</div></div>
-        ${ivl}
-        <div class="acts">${btn("iv", T.ivBtn, a.it === "none")}${btn("offer", T.st.offer)}${btn("waitlist", T.st.waitlist)}${btn("rejected", T.st.rejected)}</div></div>`;
-    }).join("");
+  function renderApps() {
+    const rows = APPS.map((a, i) => ({ a, i })).filter(({ a }) => filter === "all" || (filter === "iv" && a.it !== "none") || (filter === "none" && a.it === "none") || (filter === "marked" && (stOf(a) || ivGot(a))));
+    let html = "", lastM = -1;
+    rows.forEach(({ a, i }) => {
+      const m = a.date.getMonth();
+      if (m !== lastM) { html += `<div class="mon">${LANG === "zh" ? `${a.date.getFullYear()}年${m + 1}月` : `${MON[m]} ${a.date.getFullYear()}`}</div>`; lastM = m; }
+      const st = stOf(a), got = ivGot(a), n = daysTo(a.date);
+      const ivl = a.it === "none" ? `<span class="ivtag none">${T.ivT.none}</span>`
+        : got ? `<span class="ivtag got">${T.ivGot}</span>`
+        : `<span class="ivtag ${a.it}">${T.ivT[a.it]}</span><span>~${fmtShort(a.iv)} · ${T.inDays(daysTo(a.iv))}</span>`;
+      const b = (k, dis) => { const on = k === "iv" ? got : st === k; return `<button type="button" data-i="${i}" data-s="${k}" class="${k}${on ? " on" : ""}" aria-pressed="${on}"${dis ? " disabled" : ""}>${T.st[k]}</button>`; };
+      html += `<div class="arow ${st}">
+        <div class="cal"><div class="m">${MON[m]}</div><div class="d">${a.date.getDate()}</div></div>
+        <div style="min-width:0"><div class="u">#${a.no} ${a.u} <small>${a.pg}</small></div><div class="iv">${ivl}</div></div>
+        <div class="right"><span class="left ${st}">${st ? T.st[st] : T.inDays(n)}</span><div class="seg">${b("iv", a.it === "none")}${b("offer")}${b("waitlist")}${b("rejected")}</div></div>
+      </div>`;
+    });
+    $("alist").innerHTML = html;
 
-    // tally
-    const cnt = { offer: 0, waitlist: 0, rejected: 0, pending: 0 };
-    APPS.forEach(a => cnt[stOf(a) || "pending"]++);
-    const ivc = APPS.filter(ivGot).length;
+    const cnt = { offer: 0, waitlist: 0, rejected: 0, pending: 0 }; APPS.forEach(a => cnt[stOf(a) || "pending"]++);
     const pct = k => cnt[k] / APPS.length * 100;
     $("tally").innerHTML = `<div class="tbar"><i style="width:${pct("offer")}%;background:var(--first)"></i><i style="width:${pct("waitlist")}%;background:var(--stretch)"></i><i style="width:${pct("rejected")}%;background:var(--faint)"></i></div>`
-      + `<span><span class="dot" style="background:var(--accent)"></span> ${T.ivBtn}<b>${ivc}</b></span>`
+      + `<span><span class="dot" style="background:var(--accent)"></span> ${T.st.iv}<b>${APPS.filter(ivGot).length}</b></span>`
       + ["offer", "waitlist", "rejected", "pending"].map(k => `<span><span class="dot" style="background:${k === "pending" ? "var(--red)" : STC[k]}"></span> ${T.st[k]}<b>${cnt[k]}</b></span>`).join("");
 
-    // axis: interview row above, result row below
-    const W = 720, H = 150, L = 64, R = 16, YI = 58, YR = 104, YA = 122;
-    const t0 = new Date(2027, 0, 8), t1 = new Date(2027, 3, 12);
-    const sx = d => L + (d - t0) / (t1 - t0) * (W - L - R);
-    let s = `<text class="rowlbl" x="0" y="${YI + 4}" style="fill:var(--accent)">${T.ivRow}</text><text class="rowlbl" x="0" y="${YR + 4}" style="fill:var(--red)">${T.resRow}</text>`;
-    s += `<line x1="${L}" x2="${W - R}" y1="${YI}" y2="${YI}" stroke="var(--line)" stroke-dasharray="2 4"/><line x1="${L}" x2="${W - R}" y1="${YR}" y2="${YR}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+    const W = 720, L = 56, R = 14, YI = 50, YR = 92, YA = 106;
+    const t0 = new Date(2027, 0, 8), t1 = new Date(2027, 3, 12), sx = d => L + (d - t0) / (t1 - t0) * (W - L - R);
+    let s = `<text x="0" y="${YI + 4}" style="fill:var(--accent);font-weight:600">${T.ivRow}</text><text x="0" y="${YR + 4}" style="fill:var(--red);font-weight:600">${T.resRow}</text>`;
     s += `<line x1="${L}" x2="${W - R}" y1="${YA}" y2="${YA}" stroke="var(--line)" stroke-width="2"/>`;
-    for (let m = 0; m <= 3; m++) { const d = new Date(2027, m, 1); if (d < t0) continue; s += `<line x1="${sx(d)}" x2="${sx(d)}" y1="${YA - 5}" y2="${YA + 5}" stroke="var(--faint)"/><text x="${sx(d)}" y="${YA + 20}" text-anchor="middle">${MON[m]}</text>`; }
+    for (let k = 0; k <= 3; k++) { const d = new Date(2027, k, 1); if (d >= t0) s += `<line x1="${sx(d)}" x2="${sx(d)}" y1="${YA - 4}" y2="${YA + 4}" stroke="var(--faint)"/><text x="${sx(d)}" y="${YA + 18}" text-anchor="middle">${MON[k]}</text>`; }
     const today = midnight(new Date());
-    if (today >= t0 && today <= t1) s += `<line x1="${sx(today)}" x2="${sx(today)}" y1="10" y2="${YA}" stroke="var(--ink)" stroke-width="1.5"/><text x="${sx(today)}" y="8" text-anchor="middle" style="fill:var(--ink)">${T.today}</text>`;
+    if (today >= t0 && today <= t1) s += `<line x1="${sx(today)}" x2="${sx(today)}" y1="12" y2="${YA}" stroke="var(--ink)"/><text x="${sx(today)}" y="9" text-anchor="middle" style="fill:var(--ink)">${T.today}</text>`;
     else if (today < t0) s += `<text x="${L}" y="12" style="fill:var(--ink)">← ${T.today}</text>`;
-    const group = (dateOf) => { const g = {}; APPS.forEach(a => { const d = dateOf(a); if (d) (g[+d] = g[+d] || []).push(a); }); return g; };
-    const gi = group(a => a.iv);
-    Object.keys(gi).forEach(k => gi[k].forEach((a, j) => {
-      const x = sx(new Date(+k)), y = YI - j * 13, got = ivGot(a), solid = got || a.it === "likely";
-      s += `<circle cx="${x}" cy="${y}" r="5" fill="${solid ? "var(--accent)" : "var(--card)"}" stroke="var(--accent)" stroke-width="2"><title>${fmtDate(a.iv)} · ${a.u} ${a.pg} · ${T.ivT[a.it]}</title></circle>`;
-    }));
-    const gr = group(a => a.date);
-    Object.keys(gr).forEach(k => gr[k].forEach((a, j) => {
-      const d = new Date(+k), x = sx(d), y = YR - j * 13, st = stOf(a), past = daysTo(d) < 0;
-      s += `<circle cx="${x}" cy="${y}" r="${nr && +d === +nr.date ? 6.5 : 5.5}" fill="${st ? STC[st] : past ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="2"><title>${fmtDate(d)} · ${a.u} ${a.pg}</title></circle>`;
-    }));
-    $("tl").innerHTML = s;
-    $("tl").setAttribute("aria-label", T.tl);
-    $("tlkey").innerHTML = `<span><span class="dot" style="background:var(--accent)"></span>${T.ivT.likely}</span><span><span class="ring-dot"></span>${T.ivT.maybe}</span><span><span class="dot" style="background:var(--red)"></span>${T.resRow}</span>`;
-
+    const grp = f => { const g = {}; APPS.forEach(a => { const d = f(a); if (d) (g[+d] = g[+d] || []).push(a); }); return g; };
+    const gi = grp(a => a.iv), gr = grp(a => a.date), nr = nextResult();
+    Object.keys(gi).forEach(k => gi[k].forEach((a, j) => { const solid = ivGot(a) || a.it === "likely"; s += `<circle cx="${sx(new Date(+k))}" cy="${YI - j * 11}" r="4.5" fill="${solid ? "var(--accent)" : "var(--card)"}" stroke="var(--accent)" stroke-width="2"><title>${fmtShort(a.iv)} · ${a.u} ${a.pg}</title></circle>`; }));
+    Object.keys(gr).forEach(k => gr[k].forEach((a, j) => { const d = new Date(+k), st = stOf(a); s += `<circle cx="${sx(d)}" cy="${YR - j * 11}" r="${nr && +d === +nr.date ? 6 : 4.5}" fill="${st ? STC[st] : daysTo(d) < 0 ? "var(--faint)" : "var(--red)"}" stroke="var(--card)" stroke-width="1.5"><title>${fmtShort(d)} · ${a.u} ${a.pg}</title></circle>`; }));
+    $("tl").innerHTML = s; $("tl").setAttribute("aria-label", T.tabApps);
+    $("tlkey").innerHTML = `<span><span class="dot" style="background:var(--accent)"></span>${T.ivT.likely}</span><span><span class="dot" style="border:2px solid var(--accent);width:9px;height:9px"></span>${T.ivT.maybe}</span><span><span class="dot" style="background:var(--red)"></span>${T.resRow}</span>`;
     renderNext();
   }
-  renderTimeline();
+
+  $("alist").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return;
+    const k = keyOf(APPS[+b.dataset.i]);
+    if (b.dataset.s === "iv") { if (status[k + "|iv"]) delete status[k + "|iv"]; else status[k + "|iv"] = 1; }
+    else if (status[k] === b.dataset.s) delete status[k]; else status[k] = b.dataset.s;
+    saveSt(); renderApps();
+  });
+  $("filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
+    renderApps();
+  });
+  renderApps();
   setInterval(() => {
     [["next-iv", nextIv(), a => a.iv], ["next", nextResult(), a => a.date]].forEach(([el, a, f]) => {
       if (!a) return;
