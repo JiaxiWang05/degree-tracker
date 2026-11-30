@@ -4,4 +4,4 @@ Live: https://jiaxiwang05.github.io/degree-tracker/ (中英混合) · https://ji
 
 Edit `src/template.html`, then run `python3 build.py` to regenerate `index.html` and `en.html`.
 
-`admissions.html` is the standalone 2027 admissions timeline (interviews and first-offer estimates), linked from both tracker pages.
+`admissions.html` redirects to the admissions timeline section on the main page (`index.html#admissions`).

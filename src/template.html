@@ -221,6 +221,33 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .ring-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 2px solid var(--accent); }
 @media (max-width: 720px) { .nexts { grid-template-columns: 1fr; } }
 
+/* admissions month timeline */
+.filters { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.filters button { font-family: var(--f-sans); font-size: 0.76rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.filters button.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.vt { position: relative; display: grid; gap: 18px; }
+.vt::before { content: ""; position: absolute; left: 75px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+.vmonth { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 34px; }
+.vmonth h3 { margin: 6px 0 0; text-align: right; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); line-height: 1.4; }
+.vevents { display: grid; gap: 8px; min-width: 0; }
+.vev { --c: var(--faint); position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-width: 0; }
+.vev::before { content: ""; position: absolute; left: -27px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--card); }
+.vev.interview { --c: var(--accent); }
+.vev.offer { --c: var(--red); }
+.vev .vd { font-family: var(--f-mono); font-weight: 600; font-size: 0.82rem; }
+.vev .vt-t { font-weight: 600; font-size: 0.88rem; }
+.vev .vs { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.vev .badge { flex: none; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; background: var(--c); color: var(--card); }
+.vev.none .badge { background: var(--track); color: var(--muted); }
+.vnote { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--muted); font-size: 0.8rem; line-height: 1.55; }
+.vnote b { color: var(--ink); }
+@media (max-width: 600px) {
+  .vt::before { left: 6px; }
+  .vmonth { grid-template-columns: 1fr; gap: 6px; padding-left: 26px; }
+  .vmonth h3 { text-align: left; }
+  .vev::before { left: -25px; }
+}
+
 /* year 2 bars */
 .y2 { display: grid; gap: 10px; }
 .y2row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 48px; gap: 12px; align-items: center; font-size: 0.85rem; }
@@ -249,7 +276,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       <div class="label">BEng Electronic Engineering · 2026–27</div>
       <h1 id="t-title"></h1>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="lang" href="admissions.html">__ADMLINK__</a>__LANGLINK__</div>
+    __LANGLINK__
   </div>
 
   <div class="card hero" aria-live="polite">
@@ -336,6 +363,19 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
     <div class="tiles" id="tiles"></div>
   </div>
 
+  <div class="card" id="admissions">
+    <div class="sec"><h2 id="t-adm"></h2>
+      <div class="filters" id="filters">
+        <button type="button" class="active" data-f="all" id="f-all"></button>
+        <button type="button" data-f="interview" id="f-iv"></button>
+        <button type="button" data-f="offer" id="f-of"></button>
+        <button type="button" data-f="none" id="f-no"></button>
+      </div>
+    </div>
+    <div class="vt" id="vt"></div>
+    <div class="vnote" id="vnote"></div>
+  </div>
+
   <div class="card">
     <div class="sec"><h2 id="t-y2title"></h2><span class="note" id="t-y2note"></span></div>
     <div class="y2" id="y2"></div>
@@ -359,6 +399,8 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       lgFirst: "First (70%)", lgStretch: "Stretch target", exam: "exam", degree: "degree",
       build: "Where your degree average comes from", buildNote: "Points each part adds", y2short: "Year 2 (40%)", lvlStretch: "Stretch level", lvlFirst: "First level", lvlBelow: "Below First pace",
       tl: "Interviews and decisions", tlNote: "Educated-guess dates", nextLbl: "Next result", nextIv: "Next expected interview", ivRow: "Interview", resRow: "Result", ivT: { likely: "Interview expected", maybe: "Interview possible", none: "No routine interview" }, ivGot: "Interview received ✓", ivBtn: "Interview", noIv: "No more expected interviews", days: "days", hrs: "hrs", min: "min", sec: "sec", inDays: n => n === 0 ? "Today" : n > 0 ? `in ${n} days` : `${-n} days ago`, allHeard: "No results still pending", today: "Today", st: { offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
+      adm: "2027 admissions timeline", fAll: "All", fIv: "Interviews", fOf: "Offers", fNo: "No interview", bIv: "INTERVIEW", bOf: "OFFER", bNo: "NO INTERVIEW",
+      admNote: "<b>Note:</b> dates are educated guesses, not dates promised by the schools. Some PhD programmes only have PI/faculty contact, with no unified interview. Not hearing about an interview by the estimated date does not mean a rejection. #8 Vanderbilt has already made an offer, so it is not on the waiting timeline.",
       y2title: "Year 2 record", y2note: "40% of final degree", avg: "Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "Stretch",
       method: "Credit-weighted module marks; Year 2 and Year 3 combined 40:60 with no intermediate rounding. Coursework is 20% of the module mark for ENGI3391 and ENGI3451. Durham classification boundaries and rounding rules are not applied. Entries are saved in this browser only."
@@ -376,6 +418,8 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
       lgFirst: "First (70%)", lgStretch: "进阶目标 Stretch", exam: "考试", degree: "学位",
       build: "学位均分构成", buildNote: "各部分贡献的分数", y2short: "Year 2 (40%)", lvlStretch: "进阶水平", lvlFirst: "First 水平", lvlBelow: "低于 First 节奏",
       tl: "面试与录取时间线", tlNote: "预计日期", nextLbl: "下一个录取结果", nextIv: "下一个可能的面试", ivRow: "面试", resRow: "结果", ivT: { likely: "预期有面试", maybe: "可能有面试", none: "无常规面试" }, ivGot: "已收到面试 ✓", ivBtn: "面试", noIv: "没有待定的面试", days: "天", hrs: "时", min: "分", sec: "秒", inDays: n => n === 0 ? "今天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`, allHeard: "没有待出的结果", today: "今天", st: { offer: "录取 Offer", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
+      adm: "2027 录取时间线 Admissions", fAll: "全部", fIv: "面试 Interviews", fOf: "录取 Offers", fNo: "无面试", bIv: "面试", bOf: "OFFER", bNo: "无面试",
+      admNote: "<b>注意：</b>日期是 educated guess，不是学校承诺日期。部分 PhD 项目只有 PI/faculty contact，没有统一面试。没有在估计日期前收到 interview，不等于拒绝。#8 Vanderbilt 已收到 offer，因此不放入等待 timeline。",
       y2title: "大二成绩 Year 2", y2note: "占最终学位 40%", avg: "均分 Average",
       zone2: "2:1", zoneFirst: "First", zoneStretch: "进阶",
       method: "模块分按学分加权，Year 2 与 Year 3 按 40:60 合并，中间不四舍五入。ENGI3391 与 ENGI3451 的 coursework 占模块分 20%。未应用 Durham 官方分级边界与 rounding 规则。输入内容仅保存在当前浏览器。"
@@ -432,7 +476,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   const txt = { "t-title": "title", "t-projected": "projected", "t-y2": "y2", "t-y3": "y3", "t-max": "max", "t-conf": "conf",
     "t-forFirst": "forFirst", "t-forStretch": "forStretch", "t-target1": "target", "t-target2": "target", "t-exams": "exams",
     "t-apply": "apply", "t-applyMin": "applyMin", "t-applyStretch": "applyStretch", "proj-meta": "projMeta", "t-projMark": "projMark",
-    "t-chart": "chart", "t-tl": "tl", "t-tlNote": "tlNote", "t-build": "build", "t-buildNote": "buildNote", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
+    "t-chart": "chart", "t-adm": "adm", "f-all": "fAll", "f-iv": "fIv", "f-of": "fOf", "f-no": "fNo", "t-tl": "tl", "t-tlNote": "tlNote", "t-build": "build", "t-buildNote": "buildNote", "t-chartNote": "chartNote", "lg-stretch": "lgStretch", "t-y2title": "y2title", "t-y2note": "y2note" };
   Object.keys(txt).forEach(id => set(id, T[txt[id]]));
   $("chart").setAttribute("aria-label", T.chart);
 
@@ -622,6 +666,27 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   }
 
   update();
+
+  // ---------- admissions month timeline ----------
+  const ADM = [
+    ["DEC 2026","none","#1 Harvard CSE SM","No routine admissions interview expected",""],["DEC 2026","none","#2 Stanford EE MS","No routine admissions interview expected",""],["DEC 2026","none","#11 Johns Hopkins Robotics MSE","No routine admissions interview expected",""],
+    ["JAN 2027","interview","#3 MIT EECS PhD","Possible PI/faculty contact, not universal","15 Jan"],["JAN 2027","interview","#13 Berkeley EECS PhD","Likely faculty contact for shortlisted applicants","20 Jan"],["JAN 2027","interview","#4 Cambridge MLMI MPhil","Shortlist interview estimate","20 Jan"],["JAN 2027","interview","#6 Rice CS PhD","Possible PI-led informal interview","25 Jan"],["JAN 2027","interview","#7 Cornell Robotics PhD","Possible PI/lab interview","25 Jan"],["JAN 2027","interview","#12 Oxford Engineering DPhil","Possible supervisor or research-group interview","25 Jan"],["JAN 2027","interview","#15 Cambridge Engineering PhD","Likely supervisor/department interview","25 Jan"],
+    ["FEB 2027","offer","#3 MIT EECS PhD","Estimated first offer","2 Feb"],["FEB 2027","interview","#5 Cambridge EEE MPhil","Shortlist interview estimate","5 Feb"],["FEB 2027","interview","#9 Georgia Tech–Emory BME PhD","Possible faculty/committee contact","5 Feb"],["FEB 2027","offer","#13 Berkeley EECS PhD","Estimated first offer","7 Feb"],["FEB 2027","interview","#14 Dartmouth Engineering PhD","Possible PI contact; no universal interview","10 Feb"],["FEB 2027","interview","#17 Rice Mechanical Engineering PhD","Possible advisor interview","10 Feb"],["FEB 2027","offer","#6 Rice CS PhD","Estimated first offer","13 Feb"],["FEB 2027","offer","#1 Harvard CSE SM","Estimated first offer","15 Feb"],["FEB 2027","offer","#15 Cambridge Engineering PhD","Estimated first offer","19 Feb"],["FEB 2027","offer","#12 Oxford Engineering DPhil","Estimated first offer","24 Feb"],["FEB 2027","offer","#5 Cambridge EEE MPhil","Estimated first offer","25 Feb"],["FEB 2027","interview","#10 MIT Brain & Cognitive Sciences PhD","Formal interview-stage estimate","25–27 Feb"],["FEB 2027","interview","#18 Oxford AIMS CDT","Shortlist/interview estimate","25 Feb"],["FEB 2027","offer","#2 Stanford EE MS","Estimated first offer","26 Feb"],["FEB 2027","offer","#7 Cornell Robotics PhD","Estimated first offer","26 Feb"],["FEB 2027","offer","#14 Dartmouth Engineering PhD","Estimated first offer","27 Feb"],
+    ["MAR 2027","offer","#11 Johns Hopkins Robotics MSE","Estimated first offer","1 Mar"],["MAR 2027","offer","#4 Cambridge MLMI MPhil","Estimated first offer","2 Mar"],["MAR 2027","offer","#9 Georgia Tech–Emory BME PhD","Estimated first offer","8 Mar"],["MAR 2027","offer","#10 MIT Brain & Cognitive Sciences PhD","Estimated first offer","8 Mar"],["MAR 2027","offer","#18 Oxford AIMS CDT","Estimated first offer","15 Mar"],
+    ["APR 2027","offer","#17 Rice Mechanical Engineering PhD","Estimated first offer","6 Apr"]
+  ];
+  const BADGE = { interview: T.bIv, offer: T.bOf, none: T.bNo };
+  $("vt").innerHTML = [...new Set(ADM.map(x => x[0]))].map(m => `<section class="vmonth"><h3>${m.replace(" ", "<br>")}</h3><div class="vevents">${
+    ADM.filter(x => x[0] === m).map(([, k, t, sub, d]) => `<article class="vev ${k}" data-k="${k}"><div>${d ? `<div class="vd">${d}</div>` : ""}<div class="vt-t">${t}</div><div class="vs">${sub}</div></div><span class="badge">${BADGE[k]}</span></article>`).join("")
+  }</div></section>`).join("");
+  $("vnote").innerHTML = T.admNote;
+  $("filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
+    const f = b.dataset.f;
+    document.querySelectorAll("#vt .vev").forEach(ev => { ev.hidden = f !== "all" && ev.dataset.k !== f; });
+    document.querySelectorAll("#vt .vmonth").forEach(m => { m.hidden = !m.querySelector(".vev:not([hidden])"); });
+  });
 
   // ---------- decision timeline ----------
   // [offer date, interview date or "", interview type, university, programme]
