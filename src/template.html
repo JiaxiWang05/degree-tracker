@@ -345,11 +345,11 @@ details.more[open] summary::after { content: "–"; }
     en: {
       title: "Degree & Applications", tabGrades: "Grades", tabApps: "Applications",
       projected: "Projected degree average",
-      stStretch: "Stretch target met", stFirst: d => `First · ${d} pts to stretch`, stBelow: d => `${d} pts below First`,
+      stStretch: "80% aim met", stFirst: d => `Above minimum · ${d} pts to aim`, stBelow: d => `${d} pts below minimum`,
       y2: "Year 2", y3: "Year 3", max: "Max", conf: "Confirmed",
-      forFirst: "Exam mark for First", forStretch: "Exam mark for stretch",
-      exams: "Year 3 modules", fillMin: "Set to First minimum", fillStretch: "Set to stretch",
-      credits: "cr", examOnly: "100% exam", cw: "Coursework", module: "module", projMark: "Project mark",
+      forFirst: "Exam needed · minimum", forStretch: "Exam needed · aim",
+      exams: "Year 3 modules", fillMin: "Set exams to minimum", fillStretch: "Set exams to aim",
+      credits: "cr", examOnly: "100% exam", cw: "Coursework", cwWt: "weight", module: "module", projMark: "Project mark",
       build: "Where your average comes from", y2short: "Year 2",
       more: "More: chart, scenarios, Year 2", chart: "Degree vs exam mark (unconfirmed exams equal)", xlab: "Exam mark (%)", you: "You", exam: "exam",
       y2title: "Year 2 results",
@@ -358,7 +358,7 @@ details.more[open] summary::after { content: "–"; }
       ivT: { likely: "interview expected", maybe: "interview possible", none: "no routine interview" }, ivGot: "interview received",
       st: { iv: "Interview", offer: "Offer", waitlist: "Waitlist", rejected: "Rejected", pending: "Waiting" },
       ivRow: "Interview", resRow: "Result", today: "Today",
-      lvl: { stretch: "stretch level", first: "First level", below: "below First" }, y2note: "40% of final degree",
+      lvl: { stretch: "on aim", first: "above minimum", below: "below minimum" }, y2note: "40% of final degree",
       types: "Interview types", axis: "Timeline", cal: "Calendar", calNote: "Blue outline = interview · red = result · tap a day for details",
       typeD: { none: "No routine interview. Decision made on the application.", maybe: "Possible PI/faculty contact. No unified interview, and none ≠ rejection.", likely: "Expect an interview or shortlist stage." },
       list: "All applications", fAll: "All", fIv: "With interview", fNo: "No interview", fMk: "Marked",
@@ -367,11 +367,11 @@ details.more[open] summary::after { content: "–"; }
     zh: {
       title: "学位与申请", tabGrades: "成绩", tabApps: "申请",
       projected: "预计学位均分",
-      stStretch: "已达进阶目标", stFirst: d => `已达 First · 距进阶 ${d} 分`, stBelow: d => `距 First 差 ${d} 分`,
+      stStretch: "已达 80% 目标", stFirst: d => `已过最低 · 距目标 ${d} 分`, stBelow: d => `距最低线差 ${d} 分`,
       y2: "Year 2", y3: "Year 3", max: "最高可达", conf: "已确认",
-      forFirst: "First 需考", forStretch: "进阶需考",
-      exams: "大三模块", fillMin: "全设为 First 最低", fillStretch: "全设为进阶",
-      credits: "学分", examOnly: "100% 考试", cw: "作业", module: "模块分", projMark: "项目分",
+      forFirst: "最低线需考", forStretch: "目标需考",
+      exams: "大三模块", fillMin: "考试全设为最低线", fillStretch: "考试全设为目标",
+      credits: "学分", examOnly: "100% 考试", cw: "作业", cwWt: "占比", module: "模块分", projMark: "项目分",
       build: "均分构成", y2short: "Year 2",
       more: "更多：图表 · 情景 · 大二成绩", chart: "学位均分 vs 考试分（未确认考试同分）", xlab: "考试分 (%)", you: "当前", exam: "考试",
       y2title: "大二成绩",
@@ -380,7 +380,7 @@ details.more[open] summary::after { content: "–"; }
       ivT: { likely: "预期有面试", maybe: "可能有面试", none: "无常规面试" }, ivGot: "已收到面试",
       st: { iv: "面试", offer: "录取", waitlist: "候补", rejected: "拒绝", pending: "等待中" },
       ivRow: "面试", resRow: "结果", today: "今天",
-      lvl: { stretch: "进阶水平", first: "First 水平", below: "低于 First" }, y2note: "占最终学位 40%",
+      lvl: { stretch: "达目标", first: "过最低线", below: "低于最低线" }, y2note: "占最终学位 40%",
       types: "面试类型", axis: "时间轴", cal: "日历", calNote: "蓝框 = 面试 · 红底 = 结果 · 鼠标悬停看详情",
       typeD: { none: "明确没有常规 interview，通常直接根据申请材料作决定。", maybe: "可能有教授联系，但没有统一、强制的 interview；没收到不等于拒绝。", likely: "应当预期有 interview / shortlist 阶段。" },
       list: "全部申请", fAll: "全部", fIv: "有面试", fNo: "无面试", fMk: "已标记",
@@ -422,7 +422,7 @@ details.more[open] summary::after { content: "–"; }
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (s && Array.isArray(s.mods) && s.mods.length === DEFAULT.length) {
-      mods = DEFAULT.map((d, i) => { const o = Object.assign({}, d); ["cw", "exam", "done"].forEach(k => { if (s.mods[i] && s.mods[i][k] !== undefined) o[k] = s.mods[i][k]; }); return o; });
+      mods = DEFAULT.map((d, i) => { const o = Object.assign({}, d); ["cw", "cwW", "exam", "done"].forEach(k => { if (s.mods[i] && s.mods[i][k] !== undefined) o[k] = s.mods[i][k]; }); return o; });
       if (typeof s.floor === "number") floor = s.floor;
       if (typeof s.reach === "number") reach = s.reach;
     }
@@ -439,7 +439,7 @@ details.more[open] summary::after { content: "–"; }
   $("mods").innerHTML = mods.map((m, i) => m.exam === null
     ? `<div class="mrow project"><div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits}</div></div><label class="meta" for="cw-${i}">${T.projMark} <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label></div>`
     : `<div class="mrow" id="mod-${i}">
-        <div><div class="nm">${m.name}<span class="lvl" id="lv-${i}"></span></div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.cwW ? `<label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}">` : T.examOnly}</div></div>
+        <div><div class="nm">${m.name}<span class="lvl" id="lv-${i}"></span></div><div class="meta">${m.id} · ${m.credits} ${T.credits} · <label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw ?? ""}"> <label for="w-${i}" style="display:inline-flex;align-items:center;gap:4px">${T.cwWt} <input id="w-${i}" type="number" min="0" max="100" step="5" value="${Math.round(m.cwW * 100)}">%</label></div></div>
         <div class="track"><input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}"><span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span></div>
         <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}">
         <div class="mm"><span id="mm-${i}"></span><small>${T.module}</small></div>
@@ -449,6 +449,8 @@ details.more[open] summary::after { content: "–"; }
     const c = $("cw-" + i);
     if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
     if (m.exam === null) return;
+    const w = $("w-" + i);
+    w.addEventListener("input", () => { const v = parseFloat(w.value); if (!isNaN(v)) { m.cwW = clamp(v, 0, 100) / 100; update(); } });
     const r = $("r-" + i), e = $("e-" + i), d = $("d-" + i);
     r.addEventListener("input", () => { m.exam = +r.value; e.value = r.value; update(); });
     e.addEventListener("input", () => { const v = parseFloat(e.value); if (!isNaN(v)) { m.exam = clamp(v, 0, 100); r.value = m.exam; update(); } });
@@ -466,11 +468,11 @@ details.more[open] summary::after { content: "–"; }
 
   const S0 = 60, S1 = 90, sp = x => clamp((x - S0) / (S1 - S0), 0, 1) * 100;
   const RC = 2 * Math.PI * 32;
-  function ring(id, x, remaining) {
+  function ring(id, x, remaining, met) {
     const fg = $(id); fg.setAttribute("stroke-dasharray", RC.toFixed(1));
-    const ok = remaining === 0 || x <= 0, over = x > 100;
-    fg.setAttribute("stroke-dashoffset", (RC * (1 - (ok || over ? 1 : x / 100))).toFixed(1));
-    $(id + "-t").textContent = ok ? "✓" : over ? ">100" : x.toFixed(1);
+    const done = remaining === 0 || !isFinite(x), ok = done ? met : x <= 0, over = !done && x > 100;
+    fg.setAttribute("stroke-dashoffset", (RC * (1 - (ok || over || done ? 1 : x / 100))).toFixed(1));
+    $(id + "-t").textContent = ok ? "✓" : done ? "✗" : over ? ">100" : x.toFixed(1);
   }
 
   function update() {
@@ -483,7 +485,7 @@ details.more[open] summary::after { content: "–"; }
     if (deg >= reach - 1e-9) { st.className = "pill stretch"; st.textContent = T.stStretch; }
     else if (deg >= floor - 1e-9) { st.className = "pill first"; st.textContent = T.stFirst((reach - deg).toFixed(2)); }
     else { st.className = "pill below"; st.textContent = T.stBelow((floor - deg).toFixed(2)); }
-    ring("ring-first", nF, remaining); ring("ring-stretch", nR, remaining);
+    ring("ring-first", nF, remaining, deg >= floor - 1e-9); ring("ring-stretch", nR, remaining, deg >= reach - 1e-9);
     $("z-first").style.left = sp(floor) + "%"; $("z-first").style.width = (sp(reach) - sp(floor)) + "%";
     $("z-stretch").style.left = sp(reach) + "%"; $("z-stretch").style.width = (100 - sp(reach)) + "%";
     $("v-fill").style.width = sp(deg) + "%";
