@@ -418,17 +418,17 @@ details.more[open] summary::after { content: "–"; }
   const Y2 = [["Electronics 2", 64], ["Electrical Engineering 2", 76], ["Engineering Design 2", 81], ["Engineering Mathematics 2", 83], ["Solid Mechanics and Structures 2", 69], ["Thermodynamics and Fluid Mechanics 2", 64]];
   const DEFAULT = [
     { id: "ENGI3262", name: "Engineering Project", credits: 40, cwW: 1, cw: 76.5, exam: null, done: true },
-    { id: "ENGI3371", name: "Electrical Engineering", credits: 20, cwW: 0, cw: null, exam: 90, done: false },
+    { id: "ENGI3371", name: "Electrical Engineering", credits: 20, cwW: 0, cw: null, exam: 90, done: false, noCw: true },
     { id: "ENGI3391", name: "Control & Signal Processing", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
     { id: "ENGI3451", name: "Electronics and Communications", credits: 20, cwW: 0.2, cw: 80, exam: 90, done: false },
-    { id: "ENGI3491", name: "Digital Electronics and DSP", credits: 20, cwW: 0, cw: null, exam: 90, done: false }
+    { id: "ENGI3491", name: "Digital Electronics and DSP", credits: 20, cwW: 0, cw: null, exam: 90, done: false, noCw: true }
   ];
   const KEY = "beng-tracker-v1";
   let mods = JSON.parse(JSON.stringify(DEFAULT)), floor = 70, reach = 80;
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (s && Array.isArray(s.mods) && s.mods.length === DEFAULT.length) {
-      mods = DEFAULT.map((d, i) => { const o = Object.assign({}, d); ["cw", "cwW", "exam", "done"].forEach(k => { if (s.mods[i] && s.mods[i][k] !== undefined) o[k] = s.mods[i][k]; }); return o; });
+      mods = DEFAULT.map((d, i) => { const o = Object.assign({}, d); ["cw", "cwW", "exam", "done"].forEach(k => { if (s.mods[i] && s.mods[i][k] !== undefined) o[k] = s.mods[i][k]; }); if (o.noCw) { o.cw = null; o.cwW = 0; } return o; });
       if (typeof s.floor === "number") floor = s.floor;
       if (typeof s.reach === "number") reach = s.reach;
     }
@@ -445,7 +445,7 @@ details.more[open] summary::after { content: "–"; }
   $("mods").innerHTML = mods.map((m, i) => m.exam === null
     ? `<div class="mrow project"><div><div class="nm">${m.name}</div><div class="meta">${m.id} · ${m.credits} ${T.credits}</div></div><label class="meta" for="cw-${i}">${T.projMark} <input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw}"></label></div>`
     : `<div class="mrow" id="mod-${i}">
-        <div><div class="nm">${m.name}<span class="lvl" id="lv-${i}"></span></div><div class="meta">${m.id} · ${m.credits} ${T.credits} · <label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw ?? ""}"> <label for="w-${i}" style="display:inline-flex;align-items:center;gap:4px">${T.cwWt} <input id="w-${i}" type="number" min="0" max="100" step="5" value="${Math.round(m.cwW * 100)}">%</label></div></div>
+        <div><div class="nm">${m.name}<span class="lvl" id="lv-${i}"></span></div><div class="meta">${m.id} · ${m.credits} ${T.credits} · ${m.noCw ? T.examOnly : `<label for="cw-${i}">${T.cw}</label><input id="cw-${i}" type="number" min="0" max="100" step="0.5" value="${m.cw ?? ""}"> <label for="w-${i}" style="display:inline-flex;align-items:center;gap:4px">${T.cwWt} <input id="w-${i}" type="number" min="0" max="100" step="5" value="${Math.round(m.cwW * 100)}">%</label>`}</div></div>
         <div class="track"><input id="r-${i}" type="range" min="${RMIN}" max="${RMAX}" step="1" value="${m.exam}" aria-label="${m.name} ${T.exam}"><span class="tick first" id="tf-${i}"></span><span class="tick stretch" id="ts-${i}"></span></div>
         <input id="e-${i}" type="number" min="0" max="100" step="0.5" value="${m.exam}" aria-label="${m.name} ${T.exam}">
         <div class="mm"><span id="mm-${i}"></span><small>${T.module}</small></div>
@@ -456,7 +456,7 @@ details.more[open] summary::after { content: "–"; }
     if (c) c.addEventListener("input", () => { const v = parseFloat(c.value); if (!isNaN(v)) { m.cw = clamp(v, 0, 100); update(); } });
     if (m.exam === null) return;
     const w = $("w-" + i);
-    w.addEventListener("input", () => { const v = parseFloat(w.value); if (!isNaN(v)) { m.cwW = clamp(v, 0, 100) / 100; update(); } });
+    if (w) w.addEventListener("input", () => { const v = parseFloat(w.value); if (!isNaN(v)) { m.cwW = clamp(v, 0, 100) / 100; update(); } });
     const r = $("r-" + i), e = $("e-" + i), d = $("d-" + i);
     r.addEventListener("input", () => { m.exam = +r.value; e.value = r.value; update(); });
     e.addEventListener("input", () => { const v = parseFloat(e.value); if (!isNaN(v)) { m.exam = clamp(v, 0, 100); r.value = m.exam; update(); } });
